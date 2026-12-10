@@ -1,8 +1,8 @@
---[[ Made by Stizzyyy Â· 
+--[[ Made by Stizzyyy - 
      My scripts are ALWAYS free and keyless.
      If you find my features or code behind a key system, it's a stolen re-upload, not mine. ]]
---[[ Rhythm System Hub Â· PC
-     RightShift = show/hide menu Â· F6 = pause everything
+--[[ Rhythm System Hub - PC
+     RightShift = show/hide menu - F6 = pause everything
      Autoplay (human-like accuracy, holds, chords, every instrument), solo song loop for Total Score,
      auto accept band invites (gigs), free play hits farm, stage + instrument teleports, walk speed,
      jump, noclip, stat tracker, anti-AFK, 3D off, server tools. ]]
@@ -50,7 +50,7 @@ local CFG = "RhythmSystemHub.json"
 pcall(function() local t = Http:JSONDecode(readfile(CFG)) for k, v in pairs(t) do if S[k] ~= nil and type(v) == type(S[k]) then S[k] = v end end end)
 H.S = S
 local function save() pcall(function() writefile(CFG, Http:JSONEncode(S)) end) end
------------------------------------------------------------------ UI library (glass) Â· themes are shared by every Stizzyyy hub
+----------------------------------------------------------------- UI library (glass) - themes are shared by every Stizzyyy hub
 -- dark glassmorphism window + soft glass cards + liquid glass pills
 -- C keeps the same keys the hubs already use (clay = primary accent); C.accent2 = secondary accent
 local C = {}
@@ -169,7 +169,7 @@ end
 local Top = inst("Frame", {Size = UDim2.new(1, 0, 0, 70), BackgroundTransparency = 1}, Win)
 th(inst("TextLabel", {Text = "Rhythm System Hub", FontFace = face(BOLD), TextSize = 19, BackgroundTransparency = 1,
 	Position = UDim2.fromOffset(20, 30), Size = UDim2.new(0, 360, 0, 26), TextXAlignment = Enum.TextXAlignment.Left}, Top), "TextColor3", "text")
-th(inst("TextLabel", {Text = UIS.KeyboardEnabled and "RightShift to hide Â· F6 pauses" or "", FontFace = face(MED), TextSize = 11, BackgroundTransparency = 1,
+th(inst("TextLabel", {Text = UIS.KeyboardEnabled and "RightShift to hide - F6 pauses" or "", FontFace = face(MED), TextSize = 11, BackgroundTransparency = 1,
 	AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -20, 0, 30), Size = UDim2.new(0, 240, 0, 26), TextXAlignment = Enum.TextXAlignment.Right}, Top), "TextColor3", "muted")
 -- window state: body parts (hidden while minimised), sizes, mode, scale target
 local WS = {parts = {}, sizes = {normal = Vector2.new(620, 430), big = Vector2.new(780, 540)}, mode = "normal", min = false, fit = 1, anim = false}
@@ -188,13 +188,13 @@ dragify(Top, Win)
 do
 	-- short legend for the three buttons, on the same row as them
 	th(inst("TextLabel", {RichText = true, FontFace = face(MED), TextSize = 11, BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0),
-		Text = '<font color="#FF5F57">â—</font> hide   <font color="#FEBC2E">â—</font> fold   <font color="#28C840">â—</font> bigger',
+		Text = '<font color="#FF5F57">o</font> hide   <font color="#FEBC2E">o</font> fold   <font color="#28C840">o</font> bigger',
 		Position = UDim2.new(1, -20, 0, 8), Size = UDim2.new(0, 240, 0, 22), TextXAlignment = Enum.TextXAlignment.Right}, Top), "TextColor3", "muted")
 	local dots, marks = {}, {}
 	for i, col in ipairs({Color3.fromRGB(255, 95, 87), Color3.fromRGB(254, 188, 46), Color3.fromRGB(40, 200, 64)}) do
 		local d = inst("TextButton", {Text = "", AutoButtonColor = false, BackgroundColor3 = col, BorderSizePixel = 0, Position = UDim2.fromOffset(16 + (i - 1) * 18, 14), Size = UDim2.fromOffset(12, 12)}, Top)
 		corner(d, "pill")
-		marks[i] = inst("TextLabel", {Text = ({"Ã—", "â€“", "+"})[i], FontFace = face(BOLD), TextSize = 11, TextColor3 = Color3.new(0, 0, 0), TextTransparency = 1,
+		marks[i] = inst("TextLabel", {Text = ({"x", "-", "+"})[i], FontFace = face(BOLD), TextSize = 11, TextColor3 = Color3.new(0, 0, 0), TextTransparency = 1,
 			BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Position = UDim2.fromOffset(0, -1)}, d)
 		pressable(d)
 		dots[i] = d
@@ -266,7 +266,7 @@ task.defer(openAnim)end
 
 -- floating liquid glass button to bring the menu back on phones (no RightShift there)
 -- phones/tablets only: a round glass button with a menu icon; tap = show/hide, drag = move it
-local Tog = th(inst("TextButton", {Text = "â‰¡", FontFace = face(SEMI), TextSize = 28, AutoButtonColor = false,
+local Tog = th(inst("TextButton", {Text = "|||", FontFace = face(SEMI), TextSize = 28, AutoButtonColor = false,
 	Position = UDim2.new(0, 14, 0.5, -26), Size = UDim2.fromOffset(52, 52), Visible = UIS.TouchEnabled and not UIS.KeyboardEnabled}, Gui), "TextColor3", "text")
 corner(Tog, "pill") liquid(Tog, true) pressable(Tog)
 -- it glows in the theme colour while the menu is hidden, so it's easy to spot
@@ -324,7 +324,7 @@ function UI.tab(name, order)
 	-- the accent bar sits on the window's left edge (inside the scroll area so it isn't clipped)
 	local bar = inst("Frame", {BackgroundColor3 = WHITE, BorderSizePixel = 0, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, -14, 0.5, 0), Size = UDim2.fromOffset(3, 22), Visible = false}, btn)
 	accentGrad(bar, 90)
-	local chev = th(inst("TextLabel", {Text = "â€º", FontFace = face(SEMI), TextSize = 18, BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0.5, -1),
+	local chev = th(inst("TextLabel", {Text = ">", FontFace = face(SEMI), TextSize = 18, BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0.5, -1),
 		Size = UDim2.fromOffset(16, 20), Visible = false}, btn), "TextColor3", "text")
 	local page = inst("ScrollingFrame", {Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 2,
 		CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, Visible = false}, Pages)
@@ -464,7 +464,7 @@ function UI.el:choice(text, key, opts, cb, d, store)
 		Position = UDim2.new(1, -14, 0.5, 0), Size = UDim2.fromOffset(132, 26), AutoButtonColor = false}, f), "TextColor3", "text")
 	if d then b.AnchorPoint, b.Position = Vector2.new(1, 0), UDim2.new(1, -14, 0, 8) end
 	corner(b, "pill") liquid(b) pressable(b)
-	local function paint() b.Text = tostring(store[key]) .. "  â€º" end
+	local function paint() b.Text = tostring(store[key]) .. "  >" end
 	b.MouseButton1Click:Connect(function()
 		local i = table.find(opts, store[key]) or 0
 		store[key] = opts[i % #opts + 1] paint() if cb then cb(store[key]) end
@@ -720,12 +720,12 @@ end
 local function hit(lane, tap) task.spawn(function() pcall(setthreadidentity, 2) pcall(press, lane) if tap then pcall(release, lane) end end) end
 local function letGo(lane) task.spawn(function() pcall(setthreadidentity, 2) pcall(release, lane) end) end
 
------------------------------------------------------------------ autoplay (MÃXIMA PRECISIÃ“N)
+----------------------------------------------------------------- autoplay (MAXIMA PRECISION)
 local plan = setmetatable({}, {__mode = "k"})
 local holding, played = {}, 0
 
 local function planFor(n)
-	-- VersiÃ³n de mÃ¡xima precisiÃ³n
+	-- Version de maxima precision
 	if S.MissChance > 0 and math.random() * 100 < S.MissChance then
 		return false
 	end
@@ -757,7 +757,7 @@ conn(RunS.Heartbeat, function()
 		end
 	end
 
-	-- Procesar notas (mÃ¡s agresivo en spam)
+	-- Procesar notas (mas agresivo en spam)
 	for i, n in ipairs(notes) do
 		if n.Time > now + 0.12 then break end
 
@@ -767,7 +767,7 @@ conn(RunS.Heartbeat, function()
 			if off ~= false then
 				local hitTime = n.Time + off
 
-				-- Ventana mÃ¡s generosa y centrada
+				-- Ventana mas generosa y centrada
 				if now >= hitTime - 0.025 and now <= hitTime + 0.09 then
 					local isHold = (n.Duration or 0) > 0.05
 
@@ -793,7 +793,7 @@ conn(RE:WaitForChild("SongSessionStatusUpdate").OnClientEvent, function(on) if i
 local function stages()
 	local t = {}
 	for _, f in ipairs(workspace.Map:GetChildren()) do local n = f.Name:match("^STAGE (%d+)$") if n then t[#t + 1] = {f = f, n = tonumber(n), id = "STAGE" .. n} end end
-	table.sort(t, function(a, b) return a.n > b.n end) -- the quiet stages (5, 4â€¦) first
+	table.sort(t, function(a, b) return a.n > b.n end) -- the quiet stages (5, 4...) first
 	return t
 end
 local function promptFor(stage, instr)
@@ -958,7 +958,7 @@ loop(2, function()
 	local instr, stageId = equipped()
 	if not instr then -- plays whatever you're holding; only grabs the chosen instrument when your hands are empty
 		local st = equipAnywhere(S.Instrument)
-		if not st then notify("Song loop", "No free stage has a " .. S.Instrument .. " right now. Retryingâ€¦", RED) task.wait(8) return end
+		if not st then notify("Song loop", "No free stage has a " .. S.Instrument .. " right now. Retrying...", RED) task.wait(8) return end
 		instr, stageId = equipped()
 	end
 	local s = pickSong(instr)
@@ -1037,7 +1037,7 @@ if (not ok or cfg.ReloadTP ~= false) and isfile("RhythmSystemHub.lua") then loca
 end
 local function hop(mode)
 	local TP = game:GetService("TeleportService")
-	if mode == "rejoin" then notify("Server", "Rejoiningâ€¦") pcall(TP.TeleportToPlaceInstance, TP, game.PlaceId, game.JobId, LP) return end
+	if mode == "rejoin" then notify("Server", "Rejoining...") pcall(TP.TeleportToPlaceInstance, TP, game.PlaceId, game.JobId, LP) return end
 	-- "very limited spots": 2-5 left, or 1 up to half the server when servers hold 6 or fewer
 	local max = Players.MaxPlayers
 	local lo = max <= 6 and 1 or 2
@@ -1059,42 +1059,42 @@ local function hop(mode)
 	if #picks == 0 then notify("Server", mode == "full" and "No server with very limited spots right now. Try again in a bit." or "No other server found right now.") return end
 	if mode == "small" then table.sort(picks, function(x, y) return (x.playing or 0) < (y.playing or 0) end) end
 	local pick = mode == "small" and picks[1] or picks[math.random(#picks)]
-	notify("Server", mode == "full" and "Joining a server with very limited spotsâ€¦" or mode == "small" and "Joining a small serverâ€¦" or "Joining another serverâ€¦")
+	notify("Server", mode == "full" and "Joining a server with very limited spots..." or mode == "small" and "Joining a small server..." or "Joining another server...")
 	if not pcall(TP.TeleportToPlaceInstance, TP, game.PlaceId, pick.id, LP) then notify("Server", "Couldn't join that server, try again.") end
 end
 
 ----------------------------------------------------------------- menu
 local T = UI.tab("Main")
 T:section("Status")
-local status = T:label("â€¦")
+local status = T:label("...")
 T:section("About")
-T:label("Made by Stizzyyy Â· always free & keyless.\nFound this behind a key system? It's a stolen copy.")
+T:label("Made by Stizzyyy - always free & keyless.\nFound this behind a key system? It's a stolen copy.")
 T:label("Not included: the game's \"unlock everything / set stars / admin\" remotes (ban traps) and its admin autoplay (it marks your results as auto played).")
 T:button("Unload", function() H.Unload() end, "Stops everything and removes the menu")
 
 T = UI.tab("Play")
 T:section("Autoplay")
-T:toggle("Autoplayâ€‹â€‹", "Autoplay", save, "Plays every note, chord and hold for you on any instrument, through the game's normal input (results aren't marked as auto played).")
+T:toggle("Autoplay", "Autoplay", save, "Plays every note, chord and hold for you on any instrument, through the game's normal input (results aren't marked as auto played).")
 T:slider("Perfect hits (%)", "Perfect", 50, 100, 1, save, "The rest land as Great. 100 = every note perfect (looks less human).")
 T:slider("Miss chance (%)", "MissChance", 0, 10, 0.5, save, "Lets a few notes go, like a real player.")
 T:slider("Timing offset (ms)", "Offset", -60, 60, 2, save, "Only if hits land early (lower) or late (raise). Note fall speed doesn't matter.")
-local playInfo = T:label("â€¦")
+local playInfo = T:label("...")
 T:section("Solo song loop")
-T:toggle("Auto song loopâ€‹â€‹", "SongLoop", save, "Takes your instrument on a free stage, picks a song, autoplays it, then the next. Adds to Total Score and stars. Gigs only count with a 3+ player band.")
+T:toggle("Auto song loop", "SongLoop", save, "Takes your instrument on a free stage, picks a song, autoplays it, then the next. Adds to Total Score and stars. Gigs only count with a 3+ player band.")
 T:choice("Instrument", "Instrument", INSTRUMENTS, save, "Grabbed when you're not holding one. If you already hold an instrument, the loop plays that.")
 T:choice("Song pick", "SongPick", {"Unplayed first", "Shortest", "Random", "Chosen song"}, save, "Unplayed first = grabs stars on songs you haven't played, shortest first.")
 T:choice("Chosen song", "Song", SONGNAMES, save)
 
 T = UI.tab("Band")
 T:section("Gigs")
-T:toggle("Auto accept band invitesâ€‹â€‹", "AcceptInvites", save, "Says yes to every band invite and readies up. Turn on Autoplay too. A gig counts when 3+ musicians play the whole song.")
-local bandInfo = T:label("â€¦")
+T:toggle("Auto accept band invites", "AcceptInvites", save, "Says yes to every band invite and readies up. Turn on Autoplay too. A gig counts when 3+ musicians play the whole song.")
+local bandInfo = T:label("...")
 
 T = UI.tab("Free Play")
 T:section("Hits farm")
-T:toggle("Free play hits farmâ€‹â€‹", "FreePlay", save, "Grabs your instrument (from the Play tab) if you have none, switches to free play and plays non-stop. Every press = 1 hit on the Freeplay Hits board. Paused while the song loop runs.")
+T:toggle("Free play hits farm", "FreePlay", save, "Grabs your instrument (from the Play tab) if you have none, switches to free play and plays non-stop. Every press = 1 hit on the Freeplay Hits board. Paused while the song loop runs.")
 T:slider("Hits per second", "FPRate", 5, 40, 1, save)
-local fpInfo = T:label("â€¦")
+local fpInfo = T:label("...")
 
 T = UI.tab("Teleport")
 T:section("Stages")
@@ -1114,26 +1114,23 @@ T:button("Studio hub", function() local m = workspace:FindFirstChild("STUDIO HUB
 
 T = UI.tab("Player")
 T:section("Movement")
-T:toggle("Walk speedâ€‹â€‹", "SpeedOn", save)
+T:toggle("Walk speed", "SpeedOn", save)
 T:slider("Speed", "WalkSpeed", 16, 200, 2, save)
-T:toggle("Jump powerâ€‹â€‹", "JumpOn", save)
+T:toggle("Jump power", "JumpOn", save)
 T:slider("Power", "JumpPower", 50, 300, 5, save)
-T:toggle("Infinite jumpâ€‹â€‹", "InfJump", save)
-T:toggle("Noclipâ€‹â€‹", "Noclip", save)
+T:toggle("Infinite jump", "InfJump", save)
+T:toggle("Noclip", "Noclip", save)
 T:section("Panel")
-T:toggle("Stat trackerâ€‹â€‹", "Panel", save, "Small draggable panel: score and free play hits per hour, gigs, FPS and ping.")
+T:toggle("Stat tracker", "Panel", save, "Small draggable panel: score and free play hits per hour, gigs, FPS and ping.")
 
--- Avatar Search v3: public outfit pagination + two apply modes.
--- "Pakai Global" saves the description to the Roblox account through the official
--- AvatarEditorService prompt, then respawns, so every player sees it (owned items only).
--- "Pakai Lokal" keeps the old client-only cosmetic clone.
+-- Avatar Search v3: public outfit pagination + local-only apply.
+-- The outfit is cloned on the client only, so other players keep seeing your real avatar.
 do
 local function buildAvatarSearch()
     if game.GameId ~= 10583899353 then return end
-    local AES = game:GetService("AvatarEditorService")
     local tab = UI.tab("Avatar Search")
     tab:section("Avatar & seluruh outfit")
-    tab:label("Cari username siapa saja. <b>Pakai Global</b> menyimpan avatar ke akun Roblox lewat prompt resmi lalu respawn, jadi semua pemain melihatnya (hanya item yang kamu miliki yang ikut terpasang). <b>Pakai Lokal</b> hanya mengubah layar kamu.")
+    tab:label("Cari username siapa saja. <b>Pakai Lokal</b> hanya mengubah tampilan di layar kamu; pemain lain tetap melihat avatar asli.")
     local setStatus = tab:label("Masukkan username Roblox, lalu tekan Cari.")
     local box, searchButton, results, queryState
     local searching, applying, generation = false, false, 0
@@ -1383,99 +1380,6 @@ local function buildAvatarSearch()
             status("Gagal memuat avatar lokal: " .. tostring(result):sub(1, 180))
         end
     end
-    -- Save the outfit to the player's Roblox account with the official prompt.
-    -- The server rebuilds the character on respawn, so everyone sees the new look.
-    -- Roblox silently skips items the player does not own.
-    local function applyGlobal(outfit, button)
-        if not alive() or game.GameId ~= 10583899353 then return end
-        if applying then status("Avatar sebelumnya masih diproses. Tunggu sampai selesai.") return end
-        local char = LP.Character
-        local hum = char and char:FindFirstChildOfClass("Humanoid")
-        if not hum then status("Karakter belum siap. Tunggu sampai spawn selesai.") return end
-        applying = true
-        generation = generation + 1
-        local version = generation
-        if button then button.Text = "Menyimpan..." end
-        status("Membuka prompt simpan avatar Roblox. Setujui prompt; item yang tidak kamu miliki akan dilewati.")
-        local done, ok, result = false, false, nil
-        task.spawn(function()
-            local okCall, err = pcall(function()
-                local description
-                if outfit.type == "player" then
-                    description = Players:GetHumanoidDescriptionFromUserIdAsync(outfit.id)
-                else
-                    description = Players:GetHumanoidDescriptionFromOutfitIdAsync(outfit.id)
-                end
-                if not description then error("Deskripsi avatar tidak tersedia.") end
-                local outcome, answered = nil, false
-                local promptConn = AES.PromptSaveAvatarCompleted:Connect(function(r) outcome, answered = r, true end)
-                local function callPrompt(dot)
-                    if dot then
-                        local f = AES.PromptSaveAvatar
-                        return f(AES, description, hum.RigType)
-                    end
-                    return AES:PromptSaveAvatar(description, hum.RigType)
-                end
-                -- 1) dot call dodges the __namecall blacklist, 2) method call,
-                -- 3) retry on a normal game thread: most executors only blacklist their max-capability thread
-                local called = pcall(callPrompt, true) or pcall(callPrompt, false)
-                if not called then
-                    local setid = setthreadidentity or setidentity
-                    local getid = getthreadidentity or getidentity
-                    if setid then
-                        local old = getid and getid()
-                        if pcall(setid, 2) then
-                            called = pcall(callPrompt, true) or pcall(callPrompt, false)
-                            if old then pcall(setid, old) end
-                        end
-                    end
-                end
-                if not called then
-                    promptConn:Disconnect()
-                    error("Executor memblokir AvatarEditorService:PromptSaveAvatar. Aktifkan blocked methods di executor atau pakai executor lain; mode lokal dipakai.")
-                end
-                local deadline = os.clock() + 45
-                repeat task.wait(0.1) until answered or not alive() or generation ~= version or os.clock() >= deadline
-                promptConn:Disconnect()
-                description:Destroy()
-                if not answered then error("Prompt tidak dijawab; memakai mode lokal.") end
-                if outcome ~= Enum.AvatarPromptResult.Success then error("Simpan avatar dibatalkan atau gagal.") end
-            end)
-            ok, result = okCall, (okCall and true or err)
-            done, applying = true, false
-        end)
-        local deadline = os.clock() + 50
-        repeat task.wait(0.1) until done or not alive() or generation ~= version or os.clock() >= deadline
-        if button and button.Parent then button.Text = "Pakai Global" end
-        if not alive() or generation ~= version then return end
-        if not done then
-            generation = generation + 1
-            status("Prompt avatar timeout. Coba lagi.")
-            return
-        end
-        if ok then
-            chosen = nil
-            clearCosmetic()
-            status("Tersimpan ke akun Roblox. Menunggu respawn agar semua pemain melihat avatar baru...")
-            task.wait(1)
-            if not alive() or generation ~= version then return end
-            local live = LP.Character
-            local liveHum = live and live:FindFirstChildOfClass("Humanoid")
-            local respawned = false
-            local rc = LP.CharacterAdded:Connect(function() respawned = true end)
-            if liveHum and liveHum.Health > 0 then liveHum.Health = 0 end
-            local deadline2 = os.clock() + 12
-            repeat task.wait(0.2) until respawned or not alive() or os.clock() >= deadline2
-            rc:Disconnect()
-            if alive() and not respawned then
-                status("Avatar tersimpan ke akun, tetapi game belum respawn otomatis. Tekan Respawn/Reset di game agar semua pemain melihatnya.")
-            end
-        else
-            warn("[Avatar Search] Global avatar failed:", result)
-            status("Gagal menyimpan ke akun: " .. tostring(result):sub(1, 160) .. " — memakai mode lokal.")
-            applyLocal(outfit, button)
-        end
-    end
     local function appendCard(outfit, index)
         if not alive() then return end
         local rowFrame = inst("Frame", {Size = UDim2.new(1, -6, 0, 82), LayoutOrder = index,
@@ -1486,14 +1390,10 @@ local function buildAvatarSearch()
         inst("TextLabel", {Text = outfit.name, RichText = false, FontFace = face(MED), TextSize = 12,
             TextColor3 = C.text, BackgroundTransparency = 1, Position = UDim2.fromOffset(80, 9), Size = UDim2.new(1, -88, 0, 28),
             TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd}, rowFrame)
-        local globalBtn = inst("TextButton", {Text = "Pakai Global", FontFace = face(SEMI), TextSize = 12, TextColor3 = C.bg,
-            BackgroundColor3 = WHITE, Position = UDim2.fromOffset(80, 43), Size = UDim2.fromOffset(92, 28)}, rowFrame)
-        corner(globalBtn, "pill")
-        accentGrad(globalBtn, 0)
-        globalBtn.Activated:Connect(function() applyGlobal(outfit, globalBtn) end)
         local localBtn = inst("TextButton", {Text = "Pakai Lokal", FontFace = face(SEMI), TextSize = 12, TextColor3 = C.bg,
-            BackgroundColor3 = WHITE, Position = UDim2.fromOffset(180, 43), Size = UDim2.fromOffset(92, 28)}, rowFrame)
+            BackgroundColor3 = WHITE, Position = UDim2.fromOffset(80, 43), Size = UDim2.fromOffset(120, 28)}, rowFrame)
         corner(localBtn, "pill")
+        accentGrad(localBtn, 0)
         localBtn.Activated:Connect(function() applyLocal(outfit, localBtn) end)
     end
     local function search()
@@ -1539,7 +1439,7 @@ local function buildAvatarSearch()
         generation = generation + 1
         chosen = nil
         clearCosmetic()
-        status("Tampilan lokal direset. Avatar yang sudah disimpan ke akun lewat Pakai Global tetap tersimpan di Roblox; ganti lewat avatar editor Roblox bila perlu.")
+        status("Tampilan lokal direset. Avatar asli kamu tidak berubah.")
     end)
     tab:section("Seluruh hasil (scroll)")
     results = tab:list(300)
@@ -1562,11 +1462,11 @@ end
 
 T = UI.tab("Extras")
 T:section("General")
-T:toggle("Anti-AFKâ€‹â€‹", "AntiAFK", save, "Stops Roblox from kicking you for being idle.")
-T:toggle("Reload the hub after teleportsâ€‹â€‹", "ReloadTP", save, queue_on_teleport and nil or "Doesn't work on this executor: put the hub in your executor's autoexec folder.")
-T:toggle("Notificationsâ€‹â€‹", "Notify", save)
+T:toggle("Anti-AFK", "AntiAFK", save, "Stops Roblox from kicking you for being idle.")
+T:toggle("Reload the hub after teleports", "ReloadTP", save, queue_on_teleport and nil or "Doesn't work on this executor: put the hub in your executor's autoexec folder.")
+T:toggle("Notifications", "Notify", save)
 T:section("Performance")
-T:toggle("Turn off 3D renderingâ€‹â€‹", "No3D", save, "Black screen and much less GPU, for AFK grinding.")
+T:toggle("Turn off 3D rendering", "No3D", save, "Black screen and much less GPU, for AFK grinding.")
 T:section("Server")
 T:button("Rejoin", function() hop("rejoin") end)
 T:button("Server hop", function() hop("any") end)
@@ -1588,7 +1488,7 @@ end
 conn(UIS.InputBegan, function(i, gp)
 	if gp then return end
 	if i.KeyCode == Enum.KeyCode.RightShift then Win.Visible = not Win.Visible
-	elseif i.KeyCode == Enum.KeyCode.F6 then H.paused = not H.paused notify("Rhythm System Hub", H.paused and "Paused Â· F6 to resume" or "Resumed", C.clay) end
+	elseif i.KeyCode == Enum.KeyCode.F6 then H.paused = not H.paused notify("Rhythm System Hub", H.paused and "Paused - F6 to resume" or "Resumed", C.clay) end
 end)
 local frames = 0
 conn(RunS.RenderStepped, function() frames += 1 end)
@@ -1606,13 +1506,13 @@ loop(1, function()
 	local hex = "#" .. C.clay:ToHex()
 	panel.Visible = S.Panel
 	panel.BackgroundColor3, pl.TextColor3 = C.bg, C.text
-	pl.Text = string.format("<b><font color=\"%s\">Rhythm System Hub</font></b>\nScore %s/h Â· Hits %s/h\nGigs %d%s\n%d FPS Â· %d ms", hex, short(s * k), short(h * k), gigs,
-		nxt and (" Â· " .. nxt.Title .. " at " .. nxt.MinGigs) or "", fps, math.floor(LP:GetNetworkPing() * 1000))
+	pl.Text = string.format("<b><font color=\"%s\">Rhythm System Hub</font></b>\nScore %s/h - Hits %s/h\nGigs %d%s\n%d FPS - %d ms", hex, short(s * k), short(h * k), gigs,
+		nxt and (" - " .. nxt.Title .. " at " .. nxt.MinGigs) or "", fps, math.floor(LP:GetNetworkPing() * 1000))
 	local instr, stageId = equipped()
-	status(string.format("<b>%s</b> Â· %d gigs Â· â­ %s / %s\nTotal score %s Â· Free play hits %s\nHolding: %s%s%s", TITLES.GetTitle(gigs), gigs, tostring(LP:GetAttribute("TotalStars") or 0), tostring(LP:GetAttribute("TotalStarsMax") or "?"),
-		short(now.s), short(now.h), instr and (instr .. " on " .. tostring(stageId)) or "nothing", inSong and " Â· in a song" or "", H.paused and "\n<b>Paused</b> (F6)" or ""))
-	playInfo(string.format((press and "Engine found âœ“" or "Chart + audio mode (newbie and 2-key modes need a stronger executor)") .. " Â· %d notes played Â· %d songs this session", played, songsDone))
-	bandInfo(string.format("Bands joined this session: %d%s", gigsJoined, nxt and string.format(" Â· next title <b>%s</b> at %d gigs", nxt.Title, nxt.MinGigs) or ""))
+	status(string.format("<b>%s</b> - %d gigs - * %s / %s\nTotal score %s - Free play hits %s\nHolding: %s%s%s", TITLES.GetTitle(gigs), gigs, tostring(LP:GetAttribute("TotalStars") or 0), tostring(LP:GetAttribute("TotalStarsMax") or "?"),
+		short(now.s), short(now.h), instr and (instr .. " on " .. tostring(stageId)) or "nothing", inSong and " - in a song" or "", H.paused and "\n<b>Paused</b> (F6)" or ""))
+	playInfo(string.format((press and "Engine found OK" or "Chart + audio mode (newbie and 2-key modes need a stronger executor)") .. " - %d notes played - %d songs this session", played, songsDone))
+	bandInfo(string.format("Bands joined this session: %d%s", gigsJoined, nxt and string.format(" - next title <b>%s</b> at %d gigs", nxt.Title, nxt.MinGigs) or ""))
 	fpInfo(string.format("Hits sent this session: %s", short(fpSent)))
 end)
 
@@ -1625,8 +1525,8 @@ function H.Unload()
 	for _, i in ipairs(H.insts) do pcall(i.Destroy, i) end
 	if G.HRSY == H then G.HRSY = nil end
 end
-notify("Rhythm System Hub", UIS.KeyboardEnabled and "Ready Â· RightShift menu Â· F6 pause" or "Ready Â· tap the menu button", C.clay)
-print("[Rhythm System Hub] by Stizzyyy Â· always free & keyless Â· rscripts.net/@Stizzyyy")
+notify("Rhythm System Hub", UIS.KeyboardEnabled and "Ready - RightShift menu - F6 pause" or "Ready - tap the menu button", C.clay)
+print("[Rhythm System Hub] by Stizzyyy - always free & keyless - rscripts.net/@Stizzyyy")
 
 end
 HubBody()
