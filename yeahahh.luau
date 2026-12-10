@@ -1,4 +1,11 @@
-
+--[[ Made by Stizzyyy Â· 
+     My scripts are ALWAYS free and keyless.
+     If you find my features or code behind a key system, it's a stolen re-upload, not mine. ]]
+--[[ Rhythm System Hub Â· PC
+     RightShift = show/hide menu Â· F6 = pause everything
+     Autoplay (human-like accuracy, holds, chords, every instrument), solo song loop for Total Score,
+     auto accept band invites (gigs), free play hits farm, stage + instrument teleports, walk speed,
+     jump, noclip, stat tracker, anti-AFK, 3D off, server tools. ]]
 
 if game.GameId ~= 10583899353 then return end -- Rhythm System only
 if not game:IsLoaded() then game.Loaded:Wait() end
@@ -1116,149 +1123,341 @@ T:toggle("Noclipâ€‹â€‹", "Noclip", save)
 T:section("Panel")
 T:toggle("Stat trackerâ€‹â€‹", "Panel", save, "Small draggable panel: score and free play hits per hour, gigs, FPS and ping.")
 
--- Avatar Search: uses the AvatarSystem server supplied with this hub.
--- Runs inside its own function so it does not consume HubBody's local budget.
+-- Avatar Search v2: public outfit pagination + local cosmetic avatar.
+-- No AvatarSystem server remotes are required. Changes are visible only locally.
 do
 local function buildAvatarSearch()
-	if game.GameId ~= 10583899353 then return end
-	local tab = UI.tab("Avatar Search")
-	tab:section("Cari avatar pemain")
-	tab:label("Cari username Roblox siapa saja. Avatar dipakai hanya di Rhythm System.")
-	local setStatus = tab:label("Masukkan username, lalu tekan Cari atau Enter.")
-	local busy, lastSearch = false, -math.huge
-	local inFlight = {}
-	local box, searchButton, results
-	local function status(message)
-		if H.alive and tab.page.Parent then
-			setStatus(tostring(message):gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;"))
-		end
-	end
-	local function remote(name, className)
-		local folder = RS:FindFirstChild("AvatarSystem")
-		local item = folder and folder:FindFirstChild(name)
-		return item and item:IsA(className) and item or nil
-	end
-	-- A timed-out call stays marked pending until the server actually returns.
-	-- This prevents retries from piling up indefinitely on an unavailable server.
-	local function invoke(item, ...)
-		if inFlight[item] then return false, "Permintaan sebelumnya masih diproses server." end
-		inFlight[item] = true
-		local args, reply, done = table.pack(...), nil, false
-		task.spawn(function()
-			reply = table.pack(pcall(item.InvokeServer, item, table.unpack(args, 1, args.n)))
-			done = true
-			inFlight[item] = nil
-		end)
-		local deadline = os.clock() + 45
-		repeat task.wait(0.1) until done or not H.alive or os.clock() >= deadline
-		if not done then return false, "Server belum merespons. Hasil permintaan belum dapat dipastikan." end
-		return table.unpack(reply, 1, reply.n)
-	end
-	local function apply(outfit, button)
-		if not H.alive or busy or game.GameId ~= 10583899353 then return end
-		local item = remote("ApplyOutfit", "RemoteFunction")
-		if not item then
-			status("AvatarSystem.ApplyOutfit belum tersedia di server game ini. Script client saja tidak bisa mengganti avatar untuk semua pemain.")
-			return
-		end
-		busy = true
-		button.Text = "..."
-		status("Memakai " .. outfit.name .. "...")
-		local ok, success, reason = invoke(item, outfit.id, outfit.type, outfit.name)
-		busy = false
-		if not H.alive then return end
-		if button.Parent then button.Text = "Pakai" end
-		if ok and success == true then
-			status("Server menerima avatar: " .. outfit.name)
-		else
-			status(ok and (reason or "Avatar gagal dipakai. Tunggu karakter selesai spawn, lalu coba lagi.") or tostring(success))
-		end
-	end
-	local function render(outfits)
-		for _, child in ipairs(results:GetChildren()) do
-			if child:IsA("GuiObject") then child:Destroy() end
-		end
-		local count = 0
-		for _, data in ipairs(outfits) do
-			if type(data) == "table" and type(data.id) == "number" and data.id > 0
-				and data.id < math.huge and data.id % 1 == 0
-				and (data.type == "player" or data.type == "outfit") then
-				count += 1
-				local outfit = {id = data.id, type = data.type, name = tostring(data.name or "Avatar")}
-				local rowFrame = inst("Frame", {Size = UDim2.new(1, -6, 0, 82),
-					LayoutOrder = count, BackgroundColor3 = WHITE, BackgroundTransparency = 0.94, BorderSizePixel = 0}, results)
-				corner(rowFrame, 12)
-				inst("ImageLabel", {Size = UDim2.fromOffset(68, 68), Position = UDim2.fromOffset(6, 7),
-					BackgroundTransparency = 1, Image = "rbxthumb://type=" .. (outfit.type == "player" and "Avatar" or "Outfit")
-					.. "&id=" .. string.format("%.0f", outfit.id) .. "&w=150&h=150"}, rowFrame)
-				local title = inst("TextLabel", {Text = outfit.name, RichText = false, FontFace = face(MED), TextSize = 12,
-					TextColor3 = C.text, BackgroundTransparency = 1, Position = UDim2.fromOffset(80, 9),
-					Size = UDim2.new(1, -88, 0, 28), TextXAlignment = Enum.TextXAlignment.Left,
-					TextTruncate = Enum.TextTruncate.AtEnd}, rowFrame)
-				local button = inst("TextButton", {Text = "Pakai", FontFace = face(SEMI), TextSize = 12,
-					TextColor3 = C.bg, BackgroundColor3 = WHITE, Position = UDim2.fromOffset(80, 43),
-					Size = UDim2.fromOffset(90, 28)}, rowFrame)
-				corner(button, "pill")
-				button.Activated:Connect(function() apply(outfit, button) end)
-			end
-		end
-		return count
-	end
-	local function search()
-		if not H.alive or busy then return end
-		local username = box.Text:match("^%s*(.-)%s*$"):gsub("^@", "")
-		if #username < 1 or #username > 20 or username:find("[^%w_]") then
-			status("Masukkan username Roblox, bukan display name atau URL profil.")
-			return
-		end
-		if os.clock() - lastSearch < 2 then status("Tunggu 2 detik sebelum mencari lagi.") return end
-		lastSearch = os.clock()
-		busy = true
-		searchButton.Text = "Mencari..."
-		status("Mencari avatar @" .. username .. "...")
-		local ok, outfits, detail
-		local item = remote("GetOutfits", "RemoteFunction")
-		if item then
-			ok, outfits, detail = invoke(item, username)
-		else
-			-- Public username lookup still works when the optional server is absent.
-			local found, userId = pcall(Players.GetUserIdFromNameAsync, Players, username)
-			ok = found
-			outfits = found and {{id = userId, type = "player", name = "@" .. username .. " - Current Avatar"}} or nil
-			detail = "Avatar ditemukan. Untuk tombol Pakai, server game harus menyediakan AvatarSystem.ApplyOutfit."
-		end
-		busy = false
-		if not H.alive then return end
-		searchButton.Text = "Cari Avatar"
-		if ok and type(outfits) == "table" then
-			local count = render(outfits)
-			status(count > 0 and (detail or (tostring(count) .. " avatar/outfit ditemukan untuk @" .. username .. ". Klik Pakai."))
-				or "Tidak ada hasil. Periksa username atau tunggu sebentar sebelum mencoba lagi.")
-		else
-			render({})
-			status(item and tostring(outfits or "Pencarian gagal. Coba lagi nanti.") or "Username tidak ditemukan atau layanan Roblox belum merespons.")
-		end
-	end
-	box = tab:input("Username", "contoh: Roblox", function(_, enter)
-		if enter then task.spawn(search) end
-	end)
-	searchButton = tab:button("Cari Avatar", search)
-	tab:button("Reset Avatar", function()
-		if not H.alive or busy or game.GameId ~= 10583899353 then return end
-		local item = remote("ResetAvatar", "RemoteEvent")
-		if not item then status("AvatarSystem.ResetAvatar belum tersedia di server game ini.") return end
-		busy = true
-		local ok = pcall(item.FireServer, item)
-		status(ok and "Permintaan reset avatar dikirim ke server." or "Permintaan reset gagal dikirim.")
-		task.wait(2)
-		busy = false
-	end)
-	tab:section("Hasil pencarian")
-	results = tab:list(300)
+    if game.GameId ~= 10583899353 then return end
+    local tab = UI.tab("Avatar Search")
+    tab:section("Avatar & seluruh outfit")
+    tab:label("Cari username siapa saja. Pakai Lokal mengubah tampilan di layar kamu saja; pemain lain tetap melihat avatar asli.")
+    local setStatus = tab:label("Masukkan username Roblox, lalu tekan Cari.")
+    local box, searchButton, results, queryState
+    local searching, applying, generation = false, false, 0
+    local active, chosen, lastSearch = nil, nil, -math.huge
+    local closed, requestPending = false, false
+    local function alive() return H.alive and not closed and tab.page.Parent ~= nil end
+    local function status(message)
+        if alive() then setStatus(tostring(message):gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;")) end
+    end
+    local function idString(id) return string.format("%.0f", id) end
+    local function validId(id)
+        return type(id) == "number" and id > 0 and id < 9007199254740992 and id % 1 == 0
+    end
+    local function getJSON(url)
+        if requestPending then return nil, "Permintaan HTTP sebelumnya masih berjalan." end
+        requestPending = true
+        local done, response, problem, code = false, nil, nil, nil
+        task.spawn(function()
+            local ok, err = pcall(function()
+                local send = request or http_request or (type(syn) == "table" and syn.request) or (type(http) == "table" and http.request)
+                local body
+                if type(send) == "function" then
+                    local res = send({Url = url, Method = "GET", Headers = {Accept = "application/json"}})
+                    if type(res) ~= "table" then error("Respons HTTP tidak valid") end
+                    code = tonumber(res.StatusCode or res.Status)
+                    if code and (code < 200 or code >= 300) then error("HTTP " .. tostring(code)) end
+                    body = res.Body
+                else
+                    body = game:HttpGet(url)
+                end
+                if type(body) ~= "string" then error("Respons HTTP kosong") end
+                response = Http:JSONDecode(body)
+                if type(response) ~= "table" then error("Respons JSON tidak valid") end
+            end)
+            if not ok then problem = tostring(err) end
+            done, requestPending = true, false
+        end)
+        local deadline = os.clock() + 25
+        repeat task.wait(0.1) until done or not alive() or os.clock() >= deadline
+        if not done then return nil, "HTTP timeout; coba lagi setelah koneksi kembali." end
+        if problem then return nil, problem, code end
+        return response
+    end
+    local function fetchPage(userId, token, cancelled)
+        local url = "https://avatar.roblox.com/v2/avatar/users/" .. idString(userId) .. "/outfits?itemsPerPage=50"
+        if token then url = url .. "&paginationToken=" .. Http:UrlEncode(token) end
+        for attempt = 1, 4 do
+            if cancelled() then return nil, "Dibatalkan." end
+            local page, err, code = getJSON(url)
+            if page and type(page.data) == "table" then return page end
+            local limited = code == 429 or tostring(err):find("429", 1, true)
+            if not limited or attempt == 4 then
+                return nil, err or "Daftar outfit tidak tersedia atau tidak dapat diakses."
+            end
+            status("Roblox membatasi permintaan. Mencoba lagi dalam " .. tostring(attempt * 5) .. " detik...")
+            local untilTime = os.clock() + attempt * 5
+            repeat task.wait(0.2) until cancelled() or os.clock() >= untilTime
+        end
+    end
+    -- BEGIN PAGINATION CORE (also tested with mocked multi-page responses).
+    local function collectOutfits(userId, fetch, append, cancelled, state)
+        state = state or {count = 0, pageCount = 0, tokens = {}, ids = {}}
+        local token, pageCount, count = state.token, state.pageCount, state.count
+        local tokens, ids = state.tokens, state.ids
+        repeat
+            if cancelled() then return false, "Dibatalkan.", count end
+            local page, err = fetch(userId, token, cancelled)
+            if not page then return false, err, count end
+            if type(page.data) ~= "table" then return false, "Format halaman outfit tidak valid.", count end
+            if token then tokens[token] = true end
+            pageCount = pageCount + 1
+            for _, outfit in ipairs(page.data) do
+                if type(outfit) == "table" and validId(outfit.id) and not ids[outfit.id] then
+                    ids[outfit.id] = true
+                    count = count + 1
+                    append({id = outfit.id, type = "outfit", name = tostring(outfit.name or "Outfit")}, count)
+                end
+            end
+            state.count, state.pageCount = count, pageCount
+            token = page.paginationToken
+            if token == "" then token = nil end
+            if token ~= nil and type(token) ~= "string" then return false, "Token halaman tidak valid.", count end
+            if token and tokens[token] then return false, "API mengulang token halaman; hasil belum lengkap.", count end
+            state.token = token
+        until not token
+        state.complete = true
+        return true, nil, count, pageCount
+    end
+    -- END PAGINATION CORE
+    local function clearCosmetic()
+        if not active then return end
+        local old = active
+        active = nil
+        for _, connection in ipairs(old.connections) do connection:Disconnect() end
+        for part, value in pairs(old.hidden) do
+            if part.Parent then part.LocalTransparencyModifier = value end
+        end
+        if old.model then old.model:Destroy() end
+    end
+    local function cleanup()
+        closed = true
+        generation = generation + 1
+        chosen = nil
+        clearCosmetic()
+    end
+    H.AvatarCleanup = cleanup
+    local function buildCosmetic(outfit, char, version)
+        local sourceHum = char and char:FindFirstChildOfClass("Humanoid")
+        local sourceRoot = char and char:FindFirstChild("HumanoidRootPart")
+        if not sourceHum or not sourceRoot or sourceHum.Health <= 0 then error("Karakter belum siap.") end
+        local description
+        if outfit.type == "player" then
+            description = Players:GetHumanoidDescriptionFromUserIdAsync(outfit.id)
+        else
+            description = Players:GetHumanoidDescriptionFromOutfitIdAsync(outfit.id)
+        end
+        if not alive() or generation ~= version or LP.Character ~= char then description:Destroy() return false end
+        local ok, model = pcall(Players.CreateHumanoidModelFromDescriptionAsync, Players, description, sourceHum.RigType)
+        description:Destroy()
+        if not ok then error(model) end
+        if not alive() or generation ~= version or LP.Character ~= char then model:Destroy() return false end
+        local root = model:FindFirstChild("HumanoidRootPart")
+        local hum = model:FindFirstChildOfClass("Humanoid")
+        if not root or not hum then model:Destroy() error("Model avatar tidak lengkap.") end
+        local prepared, state = pcall(function()
+            model.Name = "RhythmLocalAvatar"
+            model.PrimaryPart = root
+            hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+            hum.EvaluateStateMachine = false
+            local state = {model = model, character = char, connections = {}, hidden = {}, parts = {}, edges = {}}
+            local motors = {}
+            for _, item in ipairs(char:GetDescendants()) do
+                if item:IsA("Motor6D") and item.Part0 and item.Part1 then
+                    motors[item.Part0.Name .. "/" .. item.Part1.Name] = item
+                end
+            end
+            local sourceHeight = sourceHum.HipHeight + sourceRoot.Size.Y / 2
+            local targetHeight = hum.HipHeight + root.Size.Y / 2
+            if sourceHum.RigType == Enum.HumanoidRigType.R6 then
+                local sourceLeg, targetLeg = char:FindFirstChild("Left Leg"), model:FindFirstChild("Left Leg")
+                sourceHeight = sourceHeight + (sourceLeg and sourceLeg.Size.Y or 2)
+                targetHeight = targetHeight + (targetLeg and targetLeg.Size.Y or 2)
+            end
+            state.offset = CFrame.new(0, targetHeight - sourceHeight, 0)
+            for _, item in ipairs(model:GetDescendants()) do
+                if item:IsA("BaseScript") then
+                    item:Destroy()
+                elseif item:IsA("BasePart") then
+                    item.Anchored, item.CanCollide, item.CanTouch, item.CanQuery = true, false, false, false
+                    table.insert(state.parts, item)
+                elseif item:IsA("JointInstance") and item.Part0 and item.Part1 then
+                    local edge = {a = item.Part0, b = item.Part1, c0 = item.C0, c1 = item.C1}
+                    if item:IsA("Motor6D") then edge.source = motors[item.Part0.Name .. "/" .. item.Part1.Name] end
+                    state.edges[edge.a] = state.edges[edge.a] or {}
+                    state.edges[edge.b] = state.edges[edge.b] or {}
+                    table.insert(state.edges[edge.a], edge)
+                    table.insert(state.edges[edge.b], edge)
+                    item.Enabled = false
+                end
+            end
+            -- Pose the anchored cosmetic rig from the live character's joints.
+            -- Character, Humanoid, camera subject, tools and network physics remain intact.
+            state.pose = function()
+                local frames = {[root] = sourceRoot.CFrame * state.offset}
+                local queue, index = {root}, 1
+                while index <= #queue do
+                    local part = queue[index]
+                    index = index + 1
+                    for _, edge in ipairs(state.edges[part] or {}) do
+                        local other = part == edge.a and edge.b or edge.a
+                        if not frames[other] then
+                            local transform = edge.source and edge.source.Parent and edge.source.Transform or CFrame.identity
+                            local relative = edge.c0 * transform * edge.c1:Inverse()
+                            frames[other] = frames[part] * (part == edge.a and relative or relative:Inverse())
+                            table.insert(queue, other)
+                        end
+                    end
+                end
+                for part, frame in pairs(frames) do if part.Parent then part.CFrame = frame end end
+            end
+            model:PivotTo(sourceRoot.CFrame * state.offset)
+            state.pose()
+            return state
+        end)
+        if not prepared then model:Destroy() error(state) end
+        clearCosmetic()
+        active = state
+        -- Only body/accessory parts are hidden; equipped instruments and tools stay visible.
+        local function hide(item)
+            if item:IsA("BasePart") and (item.Parent == char or item:FindFirstAncestorOfClass("Accessory"))
+                and not item:FindFirstAncestorOfClass("Tool") then
+                if state.hidden[item] == nil then state.hidden[item] = item.LocalTransparencyModifier end
+                item.LocalTransparencyModifier = 1
+            end
+        end
+        model.Parent = workspace
+        for _, item in ipairs(char:GetDescendants()) do hide(item) end
+        table.insert(state.connections, char.DescendantAdded:Connect(hide))
+        table.insert(state.connections, RunS.RenderStepped:Connect(function()
+            if not alive() or LP.Character ~= char or not sourceRoot.Parent or sourceHum.Health <= 0 then
+                clearCosmetic()
+                return
+            end
+            local poseOK, poseError = pcall(state.pose)
+            if not poseOK then
+                clearCosmetic()
+                status("Tampilan lokal dihentikan: " .. tostring(poseError):sub(1, 160))
+                return
+            end
+            for part in pairs(state.hidden) do if part.Parent then part.LocalTransparencyModifier = 1 end end
+            local camera = workspace.CurrentCamera
+            local firstPerson = camera and (camera.CFrame.Position - camera.Focus.Position).Magnitude < 1
+            for _, part in ipairs(state.parts) do
+                if part.Parent then part.LocalTransparencyModifier = firstPerson and 1 or 0 end
+            end
+        end))
+        return true
+    end
+    local function apply(outfit, button)
+        if not alive() or game.GameId ~= 10583899353 then return end
+        if applying then status("Avatar sebelumnya masih dimuat. Tunggu sampai selesai.") return end
+        applying = true
+        generation = generation + 1
+        local version = generation
+        if button then button.Text = "Memuat..." end
+        status("Memuat tampilan lokal: " .. outfit.name .. "...")
+        local char = LP.Character
+        local done, ok, result = false, false, nil
+        task.spawn(function()
+            ok, result = pcall(buildCosmetic, outfit, char, version)
+            done, applying = true, false
+        end)
+        local deadline = os.clock() + 60
+        repeat task.wait(0.1) until done or not alive() or generation ~= version or os.clock() >= deadline
+        if button and button.Parent then button.Text = "Pakai Lokal" end
+        if not alive() or generation ~= version then return end
+        if not done then
+            generation = generation + 1
+            status("Pemuatan avatar timeout. Avatar asli tetap dipertahankan; tunggu layanan Roblox kembali.")
+            return
+        end
+        if ok and result then
+            chosen = outfit
+            status("Dipakai di layar kamu: " .. outfit.name .. ". Pemain lain tetap melihat avatar asli.")
+        else
+            warn("[Avatar Search] Local avatar failed:", result)
+            status("Gagal memuat avatar lokal: " .. tostring(result):sub(1, 180))
+        end
+    end
+    local function appendCard(outfit, index)
+        if not alive() then return end
+        local rowFrame = inst("Frame", {Size = UDim2.new(1, -6, 0, 82), LayoutOrder = index,
+            BackgroundColor3 = WHITE, BackgroundTransparency = 0.94, BorderSizePixel = 0}, results)
+        corner(rowFrame, 12)
+        inst("ImageLabel", {Size = UDim2.fromOffset(68, 68), Position = UDim2.fromOffset(6, 7), BackgroundTransparency = 1,
+            Image = "rbxthumb://type=" .. (outfit.type == "player" and "Avatar" or "Outfit") .. "&id=" .. idString(outfit.id) .. "&w=150&h=150"}, rowFrame)
+        inst("TextLabel", {Text = outfit.name, RichText = false, FontFace = face(MED), TextSize = 12,
+            TextColor3 = C.text, BackgroundTransparency = 1, Position = UDim2.fromOffset(80, 9), Size = UDim2.new(1, -88, 0, 28),
+            TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd}, rowFrame)
+        local button = inst("TextButton", {Text = "Pakai Lokal", FontFace = face(SEMI), TextSize = 12, TextColor3 = C.bg,
+            BackgroundColor3 = WHITE, Position = UDim2.fromOffset(80, 43), Size = UDim2.fromOffset(104, 28)}, rowFrame)
+        corner(button, "pill")
+        button.Activated:Connect(function() apply(outfit, button) end)
+    end
+    local function search()
+        if not alive() or searching then return end
+        local username = box.Text:match("^%s*(.-)%s*$"):gsub("^@", "")
+        if #username < 1 or #username > 20 or username:find("[^%w_]") then status("Masukkan username, bukan display name atau URL.") return end
+        if os.clock() - lastSearch < 2 then status("Tunggu 2 detik sebelum mencari lagi.") return end
+        lastSearch, searching = os.clock(), true
+        searchButton.Text = "Mencari..."
+        local continuing = queryState and queryState.username:lower() == username:lower() and not queryState.complete
+        if not continuing then
+            queryState = nil
+            for _, child in ipairs(results:GetChildren()) do if child:IsA("GuiObject") then child:Destroy() end end
+        end
+        status("Mencari @" .. username .. "...")
+        local ok, failure = pcall(function()
+            local userId = continuing and queryState.userId or Players:GetUserIdFromNameAsync(username)
+            if not alive() then return end
+            if not continuing then
+                queryState = {username = username, userId = userId, count = 0, pageCount = 0, tokens = {}, ids = {}}
+                appendCard({id = userId, type = "player", name = "@" .. username .. " - Current Avatar"}, 0)
+            end
+            local complete, err, count = collectOutfits(userId, fetchPage, function(outfit, index)
+                appendCard(outfit, index)
+                status(tostring(index) .. " outfit dimuat. Masih mengambil halaman berikutnya...")
+                if index % 20 == 0 then task.wait() end
+            end, function() return not alive() end, queryState)
+            if complete then
+                status("Selesai: " .. tostring(count) .. " outfit + 1 avatar aktif untuk @" .. username .. ".")
+            else
+                status("Baru " .. tostring(count) .. " outfit + avatar aktif; BELUM lengkap. " .. tostring(err) .. " Tekan Cari lagi untuk melanjutkan.")
+            end
+        end)
+        searching = false
+        if alive() then
+            searchButton.Text = "Cari Semua Outfit"
+            if not ok then status("Pencarian gagal: " .. tostring(failure):sub(1, 180)) end
+        end
+    end
+    box = tab:input("Username", "contoh: Auguri111", function(_, enter) if enter then task.spawn(search) end end)
+    searchButton = tab:button("Cari Semua Outfit", search)
+    tab:button("Reset Avatar Lokal", function()
+        generation = generation + 1
+        chosen = nil
+        clearCosmetic()
+        status("Tampilan lokal direset ke avatar asli.")
+    end)
+    tab:section("Seluruh hasil (scroll)")
+    results = tab:list(300)
+    conn(LP.CharacterRemoving, function()
+        generation = generation + 1
+        clearCosmetic()
+    end)
+    conn(LP.CharacterAdded, function(char)
+        local outfit = chosen
+        if not outfit then return end
+        task.spawn(function()
+            if not char:WaitForChild("HumanoidRootPart", 10) then return end
+            task.wait(1)
+            if alive() and LP.Character == char and chosen == outfit then apply(outfit) end
+        end)
+    end)
 end
 buildAvatarSearch()
 end
-
 
 T = UI.tab("Extras")
 T:section("General")
@@ -1317,6 +1516,7 @@ loop(1, function()
 end)
 
 function H.Unload()
+	if H.AvatarCleanup then pcall(H.AvatarCleanup) end
 	H.alive = false
 	pcall(RunS.Set3dRenderingEnabled, RunS, true)
 	for lane in pairs(holding) do letGo(lane) end
