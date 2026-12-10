@@ -1123,14 +1123,17 @@ T:toggle("Noclipâ€‹â€‹", "Noclip", save)
 T:section("Panel")
 T:toggle("Stat trackerâ€‹â€‹", "Panel", save, "Small draggable panel: score and free play hits per hour, gigs, FPS and ping.")
 
--- Avatar Search v2: public outfit pagination + local cosmetic avatar.
--- No AvatarSystem server remotes are required. Changes are visible only locally.
+-- Avatar Search v3: public outfit pagination + two apply modes.
+-- "Pakai Global" saves the description to the Roblox account through the official
+-- AvatarEditorService prompt, then respawns, so every player sees it (owned items only).
+-- "Pakai Lokal" keeps the old client-only cosmetic clone.
 do
 local function buildAvatarSearch()
     if game.GameId ~= 10583899353 then return end
+    local AES = game:GetService("AvatarEditorService")
     local tab = UI.tab("Avatar Search")
     tab:section("Avatar & seluruh outfit")
-    tab:label("Cari username siapa saja. Pakai Lokal mengubah tampilan di layar kamu saja; pemain lain tetap melihat avatar asli.")
+    tab:label("Cari username siapa saja. <b>Pakai Global</b> menyimpan avatar ke akun Roblox lewat prompt resmi lalu respawn, jadi semua pemain melihatnya (hanya item yang kamu miliki yang ikut terpasang). <b>Pakai Lokal</b> hanya mengubah layar kamu.")
     local setStatus = tab:label("Masukkan username Roblox, lalu tekan Cari.")
     local box, searchButton, results, queryState
     local searching, applying, generation = false, false, 0
@@ -1349,7 +1352,7 @@ local function buildAvatarSearch()
         end))
         return true
     end
-    local function apply(outfit, button)
+    local function applyLocal(outfit, button)
         if not alive() or game.GameId ~= 10583899353 then return end
         if applying then status("Avatar sebelumnya masih dimuat. Tunggu sampai selesai.") return end
         applying = true
@@ -1380,6 +1383,75 @@ local function buildAvatarSearch()
             status("Gagal memuat avatar lokal: " .. tostring(result):sub(1, 180))
         end
     end
+    -- Save the outfit to the player's Roblox account with the official prompt.
+    -- The server rebuilds the character on respawn, so everyone sees the new look.
+    -- Roblox silently skips items the player does not own.
+    local function applyGlobal(outfit, button)
+        if not alive() or game.GameId ~= 10583899353 then return end
+        if applying then status("Avatar sebelumnya masih diproses. Tunggu sampai selesai.") return end
+        local char = LP.Character
+        local hum = char and char:FindFirstChildOfClass("Humanoid")
+        if not hum then status("Karakter belum siap. Tunggu sampai spawn selesai.") return end
+        applying = true
+        generation = generation + 1
+        local version = generation
+        if button then button.Text = "Menyimpan..." end
+        status("Membuka prompt simpan avatar Roblox. Setujui prompt; item yang tidak kamu miliki akan dilewati.")
+        local done, ok, result = false, false, nil
+        task.spawn(function()
+            local okCall, err = pcall(function()
+                local description
+                if outfit.type == "player" then
+                    description = Players:GetHumanoidDescriptionFromUserIdAsync(outfit.id)
+                else
+                    description = Players:GetHumanoidDescriptionFromOutfitIdAsync(outfit.id)
+                end
+                if not description then error("Deskripsi avatar tidak tersedia.") end
+                local outcome, answered = nil, false
+                local promptConn = AES.PromptSaveAvatarCompleted:Connect(function(r) outcome, answered = r, true end)
+                AES:PromptSaveAvatar(description, hum.RigType)
+                local deadline = os.clock() + 45
+                repeat task.wait(0.1) until answered or not alive() or generation ~= version or os.clock() >= deadline
+                promptConn:Disconnect()
+                description:Destroy()
+                if not answered then error("Prompt tidak dijawab; memakai mode lokal.") end
+                if outcome ~= Enum.AvatarPromptResult.Success then error("Simpan avatar dibatalkan atau gagal.") end
+            end)
+            ok, result = okCall, (okCall and true or err)
+            done, applying = true, false
+        end)
+        local deadline = os.clock() + 50
+        repeat task.wait(0.1) until done or not alive() or generation ~= version or os.clock() >= deadline
+        if button and button.Parent then button.Text = "Pakai Global" end
+        if not alive() or generation ~= version then return end
+        if not done then
+            generation = generation + 1
+            status("Prompt avatar timeout. Coba lagi.")
+            return
+        end
+        if ok then
+            chosen = nil
+            clearCosmetic()
+            status("Tersimpan ke akun Roblox. Menunggu respawn agar semua pemain melihat avatar baru...")
+            task.wait(1)
+            if not alive() or generation ~= version then return end
+            local live = LP.Character
+            local liveHum = live and live:FindFirstChildOfClass("Humanoid")
+            local respawned = false
+            local rc = LP.CharacterAdded:Connect(function() respawned = true end)
+            if liveHum and liveHum.Health > 0 then liveHum.Health = 0 end
+            local deadline2 = os.clock() + 12
+            repeat task.wait(0.2) until respawned or not alive() or os.clock() >= deadline2
+            rc:Disconnect()
+            if alive() and not respawned then
+                status("Avatar tersimpan ke akun, tetapi game belum respawn otomatis. Tekan Respawn/Reset di game agar semua pemain melihatnya.")
+            end
+        else
+            warn("[Avatar Search] Global avatar failed:", result)
+            status("Gagal menyimpan ke akun: " .. tostring(result):sub(1, 160) .. " — memakai mode lokal.")
+            applyLocal(outfit, button)
+        end
+    end
     local function appendCard(outfit, index)
         if not alive() then return end
         local rowFrame = inst("Frame", {Size = UDim2.new(1, -6, 0, 82), LayoutOrder = index,
@@ -1390,10 +1462,15 @@ local function buildAvatarSearch()
         inst("TextLabel", {Text = outfit.name, RichText = false, FontFace = face(MED), TextSize = 12,
             TextColor3 = C.text, BackgroundTransparency = 1, Position = UDim2.fromOffset(80, 9), Size = UDim2.new(1, -88, 0, 28),
             TextXAlignment = Enum.TextXAlignment.Left, TextTruncate = Enum.TextTruncate.AtEnd}, rowFrame)
-        local button = inst("TextButton", {Text = "Pakai Lokal", FontFace = face(SEMI), TextSize = 12, TextColor3 = C.bg,
-            BackgroundColor3 = WHITE, Position = UDim2.fromOffset(80, 43), Size = UDim2.fromOffset(104, 28)}, rowFrame)
-        corner(button, "pill")
-        button.Activated:Connect(function() apply(outfit, button) end)
+        local globalBtn = inst("TextButton", {Text = "Pakai Global", FontFace = face(SEMI), TextSize = 12, TextColor3 = C.bg,
+            BackgroundColor3 = WHITE, Position = UDim2.fromOffset(80, 43), Size = UDim2.fromOffset(92, 28)}, rowFrame)
+        corner(globalBtn, "pill")
+        accentGrad(globalBtn, 0)
+        globalBtn.Activated:Connect(function() applyGlobal(outfit, globalBtn) end)
+        local localBtn = inst("TextButton", {Text = "Pakai Lokal", FontFace = face(SEMI), TextSize = 12, TextColor3 = C.bg,
+            BackgroundColor3 = WHITE, Position = UDim2.fromOffset(180, 43), Size = UDim2.fromOffset(92, 28)}, rowFrame)
+        corner(localBtn, "pill")
+        localBtn.Activated:Connect(function() applyLocal(outfit, localBtn) end)
     end
     local function search()
         if not alive() or searching then return end
@@ -1434,11 +1511,11 @@ local function buildAvatarSearch()
     end
     box = tab:input("Username", "contoh: Auguri111", function(_, enter) if enter then task.spawn(search) end end)
     searchButton = tab:button("Cari Semua Outfit", search)
-    tab:button("Reset Avatar Lokal", function()
+    tab:button("Reset Tampilan Lokal", function()
         generation = generation + 1
         chosen = nil
         clearCosmetic()
-        status("Tampilan lokal direset ke avatar asli.")
+        status("Tampilan lokal direset. Avatar yang sudah disimpan ke akun lewat Pakai Global tetap tersimpan di Roblox; ganti lewat avatar editor Roblox bila perlu.")
     end)
     tab:section("Seluruh hasil (scroll)")
     results = tab:list(300)
@@ -1452,7 +1529,7 @@ local function buildAvatarSearch()
         task.spawn(function()
             if not char:WaitForChild("HumanoidRootPart", 10) then return end
             task.wait(1)
-            if alive() and LP.Character == char and chosen == outfit then apply(outfit) end
+            if alive() and LP.Character == char and chosen == outfit then applyLocal(outfit) end
         end)
     end)
 end
