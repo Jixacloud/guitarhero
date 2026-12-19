@@ -1,4 +1,4 @@
---[[ Made by Jixaa - 
+--[[ Made by Stizzyyy - 
      My scripts are ALWAYS free and keyless.
      If you find my features or code behind a key system, it's a stolen re-upload, not mine. ]]
 --[[ Rhythm System Hub - PC
@@ -229,12 +229,12 @@ local function paintTabs()
 	for _, o in ipairs(tabs) do
 		local on = o == activeTab
 		o.icon.TextColor3 = on and C.text or C.muted
-		o.label.TextColor3 = C.text
-		o.label.Visible = on
+		o.dockLabel.TextColor3 = C.text
+		o.dockLabel.Visible = on
 		local w = on and (44 + 10 + math.clamp(#o.name * 8, 28, 112)) or 44
 		o.btn.Size = UDim2.fromOffset(w, 44)
 		o.btn.BackgroundTransparency = on and 0.88 or 1
-		o.label.Size = UDim2.new(0, w - 44, 1, 0)
+		o.dockLabel.Size = UDim2.new(0, w - 44, 1, 0)
 		o.stroke.Transparency = on and 0.82 or 1
 	end
 	local n = math.max(#tabs, 1)
@@ -287,14 +287,14 @@ function UI.tab(name, order)
 	local stroke = inst("UIStroke", {Color = WHITE, Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Transparency = 1}, btn)
 	local icon = inst("TextLabel", {Text = ICONS[name] or "●", Font = Enum.Font.SourceSansBold, TextSize = 22, TextColor3 = C.muted, BackgroundTransparency = 1,
 		Size = UDim2.fromOffset(44, 44), TextXAlignment = Enum.TextXAlignment.Center, TextYAlignment = Enum.TextYAlignment.Center}, btn)
-	local label = th(inst("TextLabel", {Text = name, FontFace = face(SEMI), TextSize = 13, BackgroundTransparency = 1, TextTruncate = Enum.TextTruncate.AtEnd,
+	local dockLabel = th(inst("TextLabel", {Text = name, FontFace = face(SEMI), TextSize = 13, BackgroundTransparency = 1, TextTruncate = Enum.TextTruncate.AtEnd,
 		Position = UDim2.fromOffset(42, 0), Size = UDim2.new(0, 0, 1, 0), TextXAlignment = Enum.TextXAlignment.Left, Visible = false}, btn), "TextColor3", "text")
 	local page = inst("ScrollingFrame", {Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 2,
 		CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, Visible = false}, Pages)
 	th(page, "ScrollBarImageColor3", "stroke")
 	inst("UIListLayout", {Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder}, page)
 	inst("UIPadding", {PaddingLeft = UDim.new(0, 2), PaddingRight = UDim.new(0, 9), PaddingBottom = UDim.new(0, 8), PaddingTop = UDim.new(0, 3)}, page)
-	local t = setmetatable({page = page, btn = btn, icon = icon, label = label, stroke = stroke, name = name, n = 0}, {__index = UI.el})
+	local t = setmetatable({page = page, btn = btn, icon = icon, dockLabel = dockLabel, stroke = stroke, name = name, n = 0}, {__index = UI.el})
 	local function select()
 		if activeTab == t and Win.Visible then hidePanel() return end
 		showPanel(t, true)
