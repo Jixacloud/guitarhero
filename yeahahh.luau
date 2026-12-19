@@ -1,4 +1,4 @@
---[[ Made by Stizzyyy - 
+--[[ Made by Jixaa - 
      My scripts are ALWAYS free and keyless.
      If you find my features or code behind a key system, it's a stolen re-upload, not mine. ]]
 --[[ Rhythm System Hub - PC
@@ -7,7 +7,7 @@
      auto accept band invites (gigs), free play hits farm, stage + instrument teleports, walk speed,
      jump, noclip, stat tracker, anti-AFK, 3D off, server tools. ]]
 
-if game.GameId ~= 10583899353 then return end -- Rhythm System only
+if game.GameId ~= 10788765464 and game.GameId ~= 10583899353 then return end -- Rhythm System (new universe after the rebuild, plus the old one)
 if not game:IsLoaded() then game.Loaded:Wait() end
 local G = getgenv()
 if G.HRSY and G.HRSY.Unload then pcall(G.HRSY.Unload) end
@@ -146,213 +146,187 @@ local function dragify(handle, frame)
 	conn(UIS.InputEnded, function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then drag = false end end)
 end
 
------------------------------------------------------------------ window (dark glassmorphism)
-local Win = inst("Frame", {Size = UDim2.fromOffset(620, 430), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BorderSizePixel = 0, Active = true, BackgroundColor3 = WHITE}, Gui)
-glassy(Win)
-corner(Win, 12) rim(Win, 0.72)
--- smoked glass: a lighter grey at the top fading to near black at the bottom
+----------------------------------------------------------------- floating dock + cards
+-- the menu is a small glass dock at the bottom; picking an icon floats its card up above it
+local ICONS = {
+	Main = "⌂", Play = "▦", ["Free Play"] = "ϟ", Teleport = "→", Extras = "⚙",
+	Theme = "◐", Band = "♬", Player = "☺", ["Avatar Search"] = "◉",
+}
+-- dock wrapper: keeps the pill centred and shrinks it on narrow screens
+local DockWrap = inst("Frame", {AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -20), Size = UDim2.fromOffset(200, 58), BackgroundTransparency = 1}, Gui)
+local dockScale = inst("UIScale", {}, DockWrap)
+local Dock = inst("Frame", {Size = UDim2.fromOffset(200, 58), BackgroundColor3 = C.bg, BackgroundTransparency = 0.12, BorderSizePixel = 0, Active = true}, DockWrap)
+corner(Dock, "pill") rim(Dock, 0.68)
+local dockGrad = inst("UIGradient", {Rotation = 90}, Dock)
+painter(function() dockGrad.Color = ColorSequence.new(C.bg:Lerp(WHITE, 0.18), C.bg) end)
+inst("UIPadding", {PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8), PaddingTop = UDim.new(0, 7), PaddingBottom = UDim.new(0, 7)}, Dock)
+inst("UIListLayout", {FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 4), VerticalAlignment = Enum.VerticalAlignment.Center,
+	SortOrder = Enum.SortOrder.LayoutOrder}, Dock)
+-- soft shadow under the dock
+local DockShadow = inst("ImageLabel", {Image = "rbxassetid://6015897843", ImageColor3 = Color3.new(0, 0, 0), ImageTransparency = 0.82, BackgroundTransparency = 1,
+	ScaleType = Enum.ScaleType.Slice, SliceCenter = Rect.new(49, 49, 450, 450), ZIndex = 0}, Gui)
+do
+	local function syncDockShadow()
+		DockShadow.Visible = DockWrap.Visible
+		DockShadow.Position = UDim2.fromOffset(DockWrap.AbsolutePosition.X - 16, DockWrap.AbsolutePosition.Y - 8)
+		DockShadow.Size = UDim2.fromOffset(DockWrap.AbsoluteSize.X + 32, DockWrap.AbsoluteSize.Y + 32)
+	end
+	for _, p in ipairs({"AbsolutePosition", "AbsoluteSize", "Visible"}) do conn(DockWrap:GetPropertyChangedSignal(p), syncDockShadow) end
+	task.defer(syncDockShadow)
+end
+
+-- floating card: one panel above the dock, its page swaps with the picked icon
+local Win = inst("Frame", {Size = UDim2.fromOffset(420, 540), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -96),
+	BorderSizePixel = 0, Active = true, BackgroundColor3 = WHITE}, Gui)
+glassy(Win, -0.04)
+corner(Win, 20) rim(Win, 0.72)
 local winGrad = inst("UIGradient", {Rotation = 90}, Win)
 painter(function() winGrad.Color = ColorSequence.new({ColorSequenceKeypoint.new(0, C.bg:Lerp(WHITE, 0.2)), ColorSequenceKeypoint.new(0.45, C.bg:Lerp(WHITE, 0.07)), ColorSequenceKeypoint.new(1, C.bg)}) end)
--- soft drop shadow so the panel floats (a sibling behind the window that follows it)
 local Shadow = inst("ImageLabel", {Image = "rbxassetid://6015897843", ImageColor3 = Color3.new(0, 0, 0), ImageTransparency = 0.78, BackgroundTransparency = 1, ScaleType = Enum.ScaleType.Slice,
 	SliceCenter = Rect.new(49, 49, 450, 450), ZIndex = 0}, Gui)
 do
-local function syncShadow()
-	Shadow.Visible = Win.Visible
-	Shadow.Position = UDim2.fromOffset(Win.AbsolutePosition.X - 22, Win.AbsolutePosition.Y - 14)
-	Shadow.Size = UDim2.fromOffset(Win.AbsoluteSize.X + 44, Win.AbsoluteSize.Y + 44)
+	local function syncShadow()
+		Shadow.Visible = Win.Visible
+		Shadow.Position = UDim2.fromOffset(Win.AbsolutePosition.X - 22, Win.AbsolutePosition.Y - 14)
+		Shadow.Size = UDim2.fromOffset(Win.AbsoluteSize.X + 44, Win.AbsoluteSize.Y + 44)
+	end
+	for _, p in ipairs({"AbsolutePosition", "AbsoluteSize", "Visible"}) do conn(Win:GetPropertyChangedSignal(p), syncShadow) end
+	task.defer(syncShadow)
 end
-for _, p in ipairs({"AbsolutePosition", "AbsoluteSize", "Visible"}) do conn(Win:GetPropertyChangedSignal(p), syncShadow) end
-task.defer(syncShadow)
-end
-
-local Top = inst("Frame", {Size = UDim2.new(1, 0, 0, 70), BackgroundTransparency = 1}, Win)
-th(inst("TextLabel", {Text = "Rhythm System Hub", FontFace = face(BOLD), TextSize = 19, BackgroundTransparency = 1,
-	Position = UDim2.fromOffset(20, 30), Size = UDim2.new(0, 360, 0, 26), TextXAlignment = Enum.TextXAlignment.Left}, Top), "TextColor3", "text")
-th(inst("TextLabel", {Text = UIS.KeyboardEnabled and "RightShift to hide - F6 pauses" or "", FontFace = face(MED), TextSize = 11, BackgroundTransparency = 1,
-	AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -20, 0, 30), Size = UDim2.new(0, 240, 0, 26), TextXAlignment = Enum.TextXAlignment.Right}, Top), "TextColor3", "muted")
--- window state: body parts (hidden while minimised), sizes, mode, scale target
-local WS = {parts = {}, sizes = {normal = Vector2.new(620, 430), big = Vector2.new(780, 540)}, mode = "normal", min = false, fit = 1, anim = false}
-WS.parts[1] = divider(Win, UDim2.fromOffset(20, 66), UDim2.new(1, -40, 0, 1))
--- shrink to fit small windows
-local fit = inst("UIScale", {}, Win)
-local function refit()
+local panelFit = inst("UIScale", {}, Win)
+local fitTarget = 1
+local function refitPanel()
 	local v = workspace.CurrentCamera.ViewportSize
-	local sz = WS.sizes[WS.mode]
-	WS.fit = math.clamp(math.min((v.Y - 80) / sz.Y, (v.X - 20) / sz.X), 0.45, 1)
-	if not WS.anim then fit.Scale = WS.fit end
+	fitTarget = math.clamp(math.min((v.Y - 180) / 540, (v.X - 32) / 420), 0.5, 1)
+	panelFit.Scale = fitTarget
 end
-refit() conn(workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"), refit)
+refitPanel() conn(workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"), refitPanel)
+
+-- header: current tab + close
+local Top = inst("Frame", {Size = UDim2.new(1, 0, 0, 58), BackgroundTransparency = 1}, Win)
+local title = th(inst("TextLabel", {Text = "Main", FontFace = face(BOLD), TextSize = 18, BackgroundTransparency = 1,
+	Position = UDim2.fromOffset(20, 14), Size = UDim2.new(1, -80, 0, 24), TextXAlignment = Enum.TextXAlignment.Left}, Top), "TextColor3", "text")
+local sub = th(inst("TextLabel", {Text = "Rhythm System Hub", FontFace = face(MED), TextSize = 11, BackgroundTransparency = 1,
+	Position = UDim2.fromOffset(20, 34), Size = UDim2.new(1, -80, 0, 16), TextXAlignment = Enum.TextXAlignment.Left}, Top), "TextColor3", "muted")
+local closeBtn = th(inst("TextButton", {Text = "✕", FontFace = face(BOLD), TextSize = 15, BackgroundTransparency = 1, AutoButtonColor = false,
+	AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -14, 0, 14), Size = UDim2.fromOffset(30, 30)}, Top), "TextColor3", "muted")
+pressable(closeBtn)
+closeBtn.MouseEnter:Connect(function() tween(closeBtn, 0.15, {TextColor3 = C.text}) end)
+closeBtn.MouseLeave:Connect(function() tween(closeBtn, 0.15, {TextColor3 = C.muted}) end)
+local closeAction = function() end
+closeBtn.MouseButton1Click:Connect(function() closeAction() end)
 dragify(Top, Win)
--- window buttons, like a Mac window: red hides the menu, yellow folds it down to the title bar, green makes it bigger
-do
-	-- short legend for the three buttons, on the same row as them
-	th(inst("TextLabel", {RichText = true, FontFace = face(MED), TextSize = 11, BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0),
-		Text = '<font color="#FF5F57">o</font> hide   <font color="#FEBC2E">o</font> fold   <font color="#28C840">o</font> bigger',
-		Position = UDim2.new(1, -20, 0, 8), Size = UDim2.new(0, 240, 0, 22), TextXAlignment = Enum.TextXAlignment.Right}, Top), "TextColor3", "muted")
-	local dots, marks = {}, {}
-	for i, col in ipairs({Color3.fromRGB(255, 95, 87), Color3.fromRGB(254, 188, 46), Color3.fromRGB(40, 200, 64)}) do
-		local d = inst("TextButton", {Text = "", AutoButtonColor = false, BackgroundColor3 = col, BorderSizePixel = 0, Position = UDim2.fromOffset(16 + (i - 1) * 18, 14), Size = UDim2.fromOffset(12, 12)}, Top)
-		corner(d, "pill")
-		marks[i] = inst("TextLabel", {Text = ({"x", "-", "+"})[i], FontFace = face(BOLD), TextSize = 11, TextColor3 = Color3.new(0, 0, 0), TextTransparency = 1,
-			BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Position = UDim2.fromOffset(0, -1)}, d)
-		pressable(d)
-		dots[i] = d
-	end
-	-- the symbols show while the mouse is over the buttons
-	local over = 0
-	local function showMarks(on) for _, m in ipairs(marks) do tween(m, 0.15, {TextTransparency = on and 0.45 or 1}) end end
-	for _, d in ipairs(dots) do
-		d.MouseEnter:Connect(function() over += 1 showMarks(true) end)
-		d.MouseLeave:Connect(function() over = math.max(0, over - 1) task.delay(0.05, function() if over == 0 then showMarks(false) end end) end)
-	end
-	local function setParts(on) for _, o in ipairs(WS.parts) do o.Visible = on end end
-	-- resize around the top edge, so the title bar stays where it is
-	local function resizeTo(size, keepTop)
-		local old = Win.AbsoluteSize / math.max(fit.Scale, 0.01)
-		local shift = keepTop and (size.Y - old.Y) / 2 * fit.Scale or 0
-		tween(Win, 0.35, {Size = UDim2.fromOffset(size.X, size.Y), Position = Win.Position + UDim2.fromOffset(0, shift)})
-	end
-	dots[1].Activated:Connect(function() Win.Visible = false end)
-	dots[2].Activated:Connect(function()
-		WS.min = not WS.min
-		local full = WS.sizes[WS.mode]
-		if WS.min then
-			setParts(false)
-			resizeTo(Vector2.new(full.X, 64), true)
-		else
-			resizeTo(full, true)
-			task.delay(0.22, function() if not WS.min then setParts(true) end end)
-		end
-	end)
-	dots[3].Activated:Connect(function()
-		WS.mode = WS.mode == "normal" and "big" or "normal"
-		refit()
-		if WS.min then WS.min = false task.delay(0.22, function() if not WS.min then setParts(true) end end) end
-		resizeTo(WS.sizes[WS.mode], false)
-		tween(fit, 0.35, {Scale = WS.fit})
-	end)
-end
--- open / close motion: the panel eases in from slightly smaller and lower, and eases out the same way
--- (hubs just set Win.Visible, so this watches that property)
-do
-local function openAnim()
-	local pos = Win.Position
-	WS.anim = true
-	fit.Scale = WS.fit * 0.92
-	Win.Position = pos + UDim2.fromOffset(0, 14)
-	tween(fit, 0.32, {Scale = WS.fit}, Enum.EasingStyle.Back)
-	tween(Win, 0.32, {Position = pos}).Completed:Connect(function() WS.anim = false end)
-end
--- our own Visible changes are skipped (signals can arrive late, so count them instead of using a flag)
-local ignoreVis = 0
-local function setVis(v) if Win.Visible ~= v then ignoreVis += 1 Win.Visible = v end end
-conn(Win:GetPropertyChangedSignal("Visible"), function()
-	if ignoreVis > 0 then ignoreVis -= 1 return end
-	if WS.anim then return end
-	if Win.Visible then openAnim() return end
-	WS.anim = true
-	setVis(true)
-	local pos = Win.Position
-	tween(fit, 0.16, {Scale = WS.fit * 0.92}, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-	tween(Win, 0.16, {Position = pos + UDim2.fromOffset(0, 14)}, Enum.EasingStyle.Quad, Enum.EasingDirection.In).Completed:Connect(function()
-		setVis(false)
-		Win.Position, fit.Scale = pos, WS.fit
-		WS.anim = false
-	end)
-end)
-task.defer(openAnim)end
-
-
--- floating liquid glass button to bring the menu back on phones (no RightShift there)
--- phones/tablets only: a round glass button with a menu icon; tap = show/hide, drag = move it
-local Tog = th(inst("TextButton", {Text = "|||", FontFace = face(SEMI), TextSize = 28, AutoButtonColor = false,
-	Position = UDim2.new(0, 14, 0.5, -26), Size = UDim2.fromOffset(52, 52), Visible = UIS.TouchEnabled and not UIS.KeyboardEnabled}, Gui), "TextColor3", "text")
-corner(Tog, "pill") liquid(Tog, true) pressable(Tog)
--- it glows in the theme colour while the menu is hidden, so it's easy to spot
-local togGlow = inst("UIStroke", {Color = C.clay, Thickness = 2, Transparency = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border}, Tog)
-themed[#themed + 1] = {togGlow, "Color", "clay"}
-conn(Win:GetPropertyChangedSignal("Visible"), function() tween(togGlow, 0.3, {Transparency = Win.Visible and 1 or 0.3}) end)
-dragify(Tog, Tog)
-local togAt
-Tog.InputBegan:Connect(function() togAt = Tog.AbsolutePosition end)
-Tog.Activated:Connect(function() if togAt and (Tog.AbsolutePosition - togAt).Magnitude > 6 then return end Win.Visible = not Win.Visible end)
-H.Tog = Tog
-
--- sidebar: "MENU" list straight on the glass, active item marked by an accent bar on the window edge
--- it scrolls (clipped above the account card) once a hub has more tabs than fit
-local Side = inst("ScrollingFrame", {Position = UDim2.fromOffset(0, 76), Size = UDim2.new(0, 164, 1, -150), BackgroundTransparency = 1, BorderSizePixel = 0,
-	ScrollBarThickness = 2, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ScrollingDirection = Enum.ScrollingDirection.Y}, Win)
-th(Side, "ScrollBarImageColor3", "stroke")
-inst("UIListLayout", {Padding = UDim.new(0, 2), SortOrder = Enum.SortOrder.LayoutOrder}, Side)
-inst("UIPadding", {PaddingLeft = UDim.new(0, 16), PaddingRight = UDim.new(0, 6), PaddingBottom = UDim.new(0, 6)}, Side)
-th(inst("TextLabel", {Text = "MENU", FontFace = face(MED), TextSize = 11, BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 26), LayoutOrder = -1,
-	TextXAlignment = Enum.TextXAlignment.Left}, Side), "TextColor3", "muted").TextTransparency = 0.1
-WS.parts[#WS.parts + 1] = Side
-WS.parts[#WS.parts + 1] = divider(Win, UDim2.fromOffset(170, 80), UDim2.new(0, 1, 1, -96), true)
-WS.parts[#WS.parts + 1] = divider(Win, UDim2.new(0, 20, 1, -70), UDim2.fromOffset(130, 1))
--- account card at the bottom, like the profile row in the glass sidebar
-do
-local Acc = inst("Frame", {Position = UDim2.new(0, 16, 1, -62), Size = UDim2.fromOffset(150, 48), BackgroundTransparency = 1}, Win)
-WS.parts[#WS.parts + 1] = Acc
-local av = inst("ImageLabel", {BackgroundColor3 = WHITE, BackgroundTransparency = 0.92, Size = UDim2.fromOffset(38, 38), Position = UDim2.fromOffset(0, 5),
-	Image = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(game:GetService("Players").LocalPlayer.UserId) .. "&w=48&h=48"}, Acc)
-corner(av, "pill") rim(av, 0.35)
-th(inst("TextLabel", {Text = game:GetService("Players").LocalPlayer.DisplayName, FontFace = face(SEMI), TextSize = 13, BackgroundTransparency = 1, TextTruncate = Enum.TextTruncate.AtEnd,
-	Position = UDim2.fromOffset(48, 7), Size = UDim2.new(1, -50, 0, 18), TextXAlignment = Enum.TextXAlignment.Left}, Acc), "TextColor3", "text")
-th(inst("TextLabel", {Text = "@" .. game:GetService("Players").LocalPlayer.Name, FontFace = face(), TextSize = 10, BackgroundTransparency = 1, TextTruncate = Enum.TextTruncate.AtEnd,
-	Position = UDim2.fromOffset(48, 25), Size = UDim2.new(1, -50, 0, 14), TextXAlignment = Enum.TextXAlignment.Left}, Acc), "TextColor3", "muted")
-end
-local Pages = inst("Frame", {Position = UDim2.fromOffset(184, 80), Size = UDim2.new(1, -198, 1, -94), BackgroundTransparency = 1}, Win)
-WS.parts[#WS.parts + 1] = Pages
+divider(Win, UDim2.fromOffset(16, 56), UDim2.new(1, -32, 0, 1))
+local Pages = inst("Frame", {Position = UDim2.fromOffset(16, 62), Size = UDim2.new(1, -32, 1, -78), BackgroundTransparency = 1}, Win)
 
 local UI = {refresh = {}, el = {}, repaint = {}}
 local tabs = {}
+local activeTab
+local menuOpen = true
+local panelToken = 0
+
 local function paintTabs()
 	for _, o in ipairs(tabs) do
-		local on = o.page.Visible
-		o.btn.TextColor3 = on and C.text or C.muted
-		o.btn.FontFace = face(on and SEMI or MED)
-		o.bar.Visible = on
-		o.chev.Visible = on
+		local on = o == activeTab
+		o.icon.TextColor3 = on and C.text or C.muted
+		o.label.TextColor3 = C.text
+		o.label.Visible = on
+		local w = on and (44 + 10 + math.clamp(#o.name * 8, 28, 112)) or 44
+		o.btn.Size = UDim2.fromOffset(w, 44)
+		o.btn.BackgroundTransparency = on and 0.88 or 1
+		o.label.Size = UDim2.new(0, w - 44, 1, 0)
+		o.stroke.Transparency = on and 0.82 or 1
 	end
+	local n = math.max(#tabs, 1)
+	local w = 16 + (n - 1) * 4
+	for _, o in ipairs(tabs) do w += o.btn.Size.X.Offset end
+	Dock.Size = UDim2.fromOffset(w, 58)
+	DockWrap.Size = UDim2.fromOffset(w, 58)
+	local v = workspace.CurrentCamera.ViewportSize
+	dockScale.Scale = math.clamp((v.X - 40) / w, 0.62, 1)
 end
+
+local function showPanel(t, fromIcon)
+	if not t then return end
+	panelToken += 1
+	for _, o in ipairs(tabs) do o.page.Visible = (o == t) end
+	activeTab = t
+	title.Text = t.name
+	sub.Text = "Rhythm System Hub"
+	Win.Visible = true
+	refitPanel()
+	local target = UDim2.new(0.5, 0, 1, -96)
+	if fromIcon then
+		local v = workspace.CurrentCamera.ViewportSize
+		local x = t.btn.AbsolutePosition.X + t.btn.AbsoluteSize.X / 2
+		local dx = math.clamp(x - v.X / 2, -180, 180)
+		Win.Position = UDim2.new(0.5, dx, 1, -62)
+		panelFit.Scale = fitTarget * 0.9
+		tween(Win, 0.35, {Position = target})
+		tween(panelFit, 0.35, {Scale = fitTarget}, Enum.EasingStyle.Back)
+	else
+		Win.Position = target
+		panelFit.Scale = fitTarget
+	end
+	paintTabs()
+end
+local function hidePanel()
+	if not Win.Visible then return end
+	panelToken += 1
+	local tok = panelToken
+	tween(Win, 0.2, {Position = Win.Position + UDim2.fromOffset(0, 16)}, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+	tween(panelFit, 0.2, {Scale = fitTarget * 0.92}, Enum.EasingStyle.Quad, Enum.EasingDirection.In).Completed:Connect(function()
+		if tok == panelToken then Win.Visible = false end
+	end)
+end
+closeAction = hidePanel
 function UI.tab(name, order)
-	local btn = inst("TextButton", {Text = name, FontFace = face(MED), TextSize = 13, BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 34),
-		AutoButtonColor = false, TextXAlignment = Enum.TextXAlignment.Left, LayoutOrder = order or #tabs + 1}, Side)
-	inst("UIPadding", {PaddingLeft = UDim.new(0, 8)}, btn)
-	-- the accent bar sits on the window's left edge (inside the scroll area so it isn't clipped)
-	local bar = inst("Frame", {BackgroundColor3 = WHITE, BorderSizePixel = 0, AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, -14, 0.5, 0), Size = UDim2.fromOffset(3, 22), Visible = false}, btn)
-	accentGrad(bar, 90)
-	local chev = th(inst("TextLabel", {Text = ">", FontFace = face(SEMI), TextSize = 18, BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0.5, -1),
-		Size = UDim2.fromOffset(16, 20), Visible = false}, btn), "TextColor3", "text")
+	local btn = inst("TextButton", {Text = "", AutoButtonColor = false, Size = UDim2.fromOffset(44, 44), BackgroundColor3 = WHITE, BackgroundTransparency = 1,
+		LayoutOrder = order or #tabs + 1}, Dock)
+	corner(btn, "pill")
+	local stroke = inst("UIStroke", {Color = WHITE, Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border, Transparency = 1}, btn)
+	local icon = inst("TextLabel", {Text = ICONS[name] or "●", Font = Enum.Font.SourceSansBold, TextSize = 22, TextColor3 = C.muted, BackgroundTransparency = 1,
+		Size = UDim2.fromOffset(44, 44), TextXAlignment = Enum.TextXAlignment.Center, TextYAlignment = Enum.TextYAlignment.Center}, btn)
+	local label = th(inst("TextLabel", {Text = name, FontFace = face(SEMI), TextSize = 13, BackgroundTransparency = 1, TextTruncate = Enum.TextTruncate.AtEnd,
+		Position = UDim2.fromOffset(42, 0), Size = UDim2.new(0, 0, 1, 0), TextXAlignment = Enum.TextXAlignment.Left, Visible = false}, btn), "TextColor3", "text")
 	local page = inst("ScrollingFrame", {Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 2,
 		CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, Visible = false}, Pages)
 	th(page, "ScrollBarImageColor3", "stroke")
 	inst("UIListLayout", {Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder}, page)
-	-- a little room on every side so the cards' outlines are never clipped by the scroll area
 	inst("UIPadding", {PaddingLeft = UDim.new(0, 2), PaddingRight = UDim.new(0, 9), PaddingBottom = UDim.new(0, 8), PaddingTop = UDim.new(0, 3)}, page)
-	local t = setmetatable({page = page, btn = btn, bar = bar, chev = chev, n = 0}, {__index = UI.el})
+	local t = setmetatable({page = page, btn = btn, icon = icon, label = label, stroke = stroke, name = name, n = 0}, {__index = UI.el})
 	local function select()
-		if page.Visible then return end
-		for _, o in ipairs(tabs) do o.page.Visible = false end
-		page.Visible = true
-		paintTabs()
-		-- the new page glides up into place and the accent bar grows in
-		page.Position = UDim2.fromOffset(0, 12)
-		tween(page, 0.35, {Position = UDim2.new()})
-		bar.Size = UDim2.fromOffset(3, 0)
-		tween(bar, 0.3, {Size = UDim2.fromOffset(3, 22)}, Enum.EasingStyle.Back)
-		chev.Position = UDim2.new(1, -8, 0.5, -1)
-		tween(chev, 0.3, {Position = UDim2.new(1, 0, 0.5, -1)})
+		if activeTab == t and Win.Visible then hidePanel() return end
+		showPanel(t, true)
 	end
 	btn.MouseButton1Click:Connect(select)
-	btn.MouseEnter:Connect(function() if not page.Visible then tween(btn, 0.15, {TextColor3 = C.text}) end end)
-	btn.MouseLeave:Connect(function() if not page.Visible then tween(btn, 0.2, {TextColor3 = C.muted}) end end)
+	btn.MouseEnter:Connect(function() if activeTab ~= t then tween(icon, 0.15, {TextColor3 = C.text}) end end)
+	btn.MouseLeave:Connect(function() if activeTab ~= t then tween(icon, 0.2, {TextColor3 = C.muted}) end end)
 	tabs[#tabs + 1] = t
-	if #tabs == 1 then select() else paintTabs() end
+	paintTabs()
+	if name == "Main" or #tabs == 1 then showPanel(t, false) end
 	return t
 end
+
+-- phones/tablets: a round glass button to show/hide the whole menu (no RightShift there)
+local Tog
+local function setMenuVisible(v)
+	menuOpen = v
+	DockWrap.Visible = v
+	DockShadow.Visible = v
+	if not v then hidePanel() elseif activeTab then showPanel(activeTab, false) end
+end
+H.toggleMenu = function() setMenuVisible(not menuOpen) end
+H.menuVisible = function() return menuOpen end
+Tog = th(inst("TextButton", {Text = "≡", FontFace = face(SEMI), TextSize = 28, AutoButtonColor = false,
+	Position = UDim2.new(0, 14, 0.5, -26), Size = UDim2.fromOffset(52, 52), Visible = UIS.TouchEnabled and not UIS.KeyboardEnabled}, Gui), "TextColor3", "text")
+corner(Tog, "pill") liquid(Tog, true) pressable(Tog)
+dragify(Tog, Tog)
+local togAt
+Tog.InputBegan:Connect(function() togAt = Tog.AbsolutePosition end)
+Tog.Activated:Connect(function() if togAt and (Tog.AbsolutePosition - togAt).Magnitude > 6 then return end H.toggleMenu() end)
+H.Tog = Tog
+conn(workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"), function() if activeTab then paintTabs() end end)
 
 ----------------------------------------------------------------- content (soft glassmorphism cards)
 -- rounded translucent card with a soft tonal gradient, tinted by the ambient theme colour on the left
@@ -561,7 +535,7 @@ end
 ----------------------------------------------------------------- trackers / panels the hub adds itself
 -- anything a hub puts in the GUI (stat panels, timers, warnings) gets the same glass, outline, corners and font
 do
-local libOwn = {[Win] = true, [Shadow] = true, [Tog] = true, [Toasts] = true}
+local libOwn = {[Win] = true, [Shadow] = true, [Tog] = true, [Toasts] = true, [DockWrap] = true, [DockShadow] = true}
 local MONT = "rbxasset://fonts/families/Montserrat.json"
 local function glassify(o)
 	if libOwn[o] or not o:IsA("GuiObject") or o:GetAttribute("NoGlass") or o:GetAttribute("Glassed") then return end
@@ -651,6 +625,9 @@ task.defer(function()
 	paintTabs()
 end)
 -- end of UI library
+local require = (function(load) -- game modules load on their own thread: a require a lighter executor refuses would take this thread's permissions with it
+	return function(m) local done, ok, r = false task.spawn(function() ok, r = pcall(load, m) done = true end) while not done do task.wait() end if not ok then error(r, 2) end return r end
+end)(require)
 local function HubBody() -- own 200-local budget, apart from the menu library
 ----------------------------------------------------------------- game data
 local GREEN, GOLD, RED = Color3.fromRGB(90, 230, 130), Color3.fromRGB(255, 205, 70), Color3.fromRGB(255, 80, 70)
@@ -805,7 +782,8 @@ local function equipOn(stage, instr)
 	local pp = promptFor(stage, instr)
 	if not (pp and pp.Enabled and myRoot()) then return false end
 	if equipped() then RE.PutBackInstrument:FireServer() task.wait(1) end
-	LP.Character:PivotTo(pp.Parent:GetPivot() * CFrame.new(0, 0, -4))
+	local at = pp.Parent -- the game's 2026-12-04 update moved stand prompts onto an Attachment
+	LP.Character:PivotTo((at:IsA("Attachment") and at.WorldCFrame or at:GetPivot()) * CFrame.new(0, 0, -4))
 	task.wait(0.6)
 	if fireproximityprompt then fireproximityprompt(pp) else pp:InputHoldBegin() task.wait(pp.HoldDuration + 0.1) pp:InputHoldEnd() end
 	local t = os.clock() while os.clock() - t < 3 and equipped() ~= instr do task.wait(0.1) end
@@ -971,17 +949,23 @@ end)
 
 ----------------------------------------------------------------- band invites (a real gig = 3+ musicians, start to finish)
 local gigsJoined = 0
-conn(RE:WaitForChild("InvitePartyUpdate").OnClientEvent, function(_, instr, status, target, host, song)
-	if not S.AcceptInvites or H.paused or target ~= LP.Name then return end
-	if status == "invited" then
-		RE.RespondToInvite:FireServer(instr, true)
-		notify("Band", "Joined " .. tostring(host) .. "'s band for " .. tostring(song) .. " (" .. tostring(instr) .. ").", GREEN)
-	elseif status == "joined" then
-		task.wait(0.5)
-		RE.SetReadyForInstrument:FireServer(instr)
-		gigsJoined += 1
+do
+	-- V3 may not ship band invites; don't let WaitForChild stall the rest of the hub if the remote is gone
+	local inv = RE:FindFirstChild("InvitePartyUpdate") or RE:WaitForChild("InvitePartyUpdate", 10)
+	if inv then
+		conn(inv.OnClientEvent, function(_, instr, status, target, host, song)
+			if not S.AcceptInvites or H.paused or target ~= LP.Name then return end
+			if status == "invited" then
+				if RE:FindFirstChild("RespondToInvite") then RE.RespondToInvite:FireServer(instr, true) end
+				notify("Band", "Joined " .. tostring(host) .. "'s band for " .. tostring(song) .. " (" .. tostring(instr) .. ").", GREEN)
+			elseif status == "joined" then
+				task.wait(0.5)
+				if RE:FindFirstChild("SetReadyForInstrument") then RE.SetReadyForInstrument:FireServer(instr) end
+				gigsJoined += 1
+			end
+		end)
 	end
-end)
+end
 
 ----------------------------------------------------------------- free play hits (only free play adds hits; one per key press)
 local FPKEYS = {Enum.KeyCode.One, Enum.KeyCode.Two, Enum.KeyCode.Three, Enum.KeyCode.Q, Enum.KeyCode.W, Enum.KeyCode.E, Enum.KeyCode.R}
@@ -1030,7 +1014,11 @@ do
 		-- queued right away (the teleport event doesn't always fire before you leave); the queued loader re-checks the setting
 		pcall(queue_on_teleport, [[if not game:IsLoaded() then game.Loaded:Wait() end task.wait(3)
 local ok, cfg = pcall(function() return game:GetService("HttpService"):JSONDecode(readfile("RhythmSystemHub.json")) end)
-if (not ok or cfg.ReloadTP ~= false) and isfile("RhythmSystemHub.lua") then local f, e = loadstring(readfile("RhythmSystemHub.lua")) if f then f() else warn(e) end end]])
+if not ok or cfg.ReloadTP ~= false then
+  for _, name in ipairs({"rythm.luau", "RhythmSystemHub.luau", "RhythmSystemHub.lua"}) do
+    if isfile(name) then local f, e = loadstring(readfile(name)) if f then f() else warn(e) end return end
+  end
+end]])
 	end
 	local r3d
 	loop(1, function() if S.No3D ~= r3d then r3d = S.No3D pcall(RunS.Set3dRenderingEnabled, RunS, not r3d) end end)
@@ -1127,7 +1115,7 @@ T:toggle("Stat tracker", "Panel", save, "Small draggable panel: score and free p
 -- The outfit is cloned on the client only, so other players keep seeing your real avatar.
 do
 local function buildAvatarSearch()
-    if game.GameId ~= 10583899353 then return end
+    if game.GameId ~= 10788765464 and game.GameId ~= 10583899353 then return end
     local tab = UI.tab("Avatar Search")
     tab:section("Avatar & seluruh outfit")
     tab:label("Cari username siapa saja. <b>Pakai Lokal</b> hanya mengubah tampilan di layar kamu; pemain lain tetap melihat avatar asli.")
@@ -1350,7 +1338,7 @@ local function buildAvatarSearch()
         return true
     end
     local function applyLocal(outfit, button)
-        if not alive() or game.GameId ~= 10583899353 then return end
+        if not alive() or (game.GameId ~= 10788765464 and game.GameId ~= 10583899353) then return end
         if applying then status("Avatar sebelumnya masih dimuat. Tunggu sampai selesai.") return end
         applying = true
         generation = generation + 1
@@ -1487,7 +1475,7 @@ do -- drag
 end
 conn(UIS.InputBegan, function(i, gp)
 	if gp then return end
-	if i.KeyCode == Enum.KeyCode.RightShift then Win.Visible = not Win.Visible
+	if i.KeyCode == Enum.KeyCode.RightShift then H.toggleMenu()
 	elseif i.KeyCode == Enum.KeyCode.F6 then H.paused = not H.paused notify("Rhythm System Hub", H.paused and "Paused - F6 to resume" or "Resumed", C.clay) end
 end)
 local frames = 0
